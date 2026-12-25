@@ -4,6 +4,8 @@ A digital twin with people who do not exist. It generates one day in the life of
 
 **Status: phase 1 of 4.** The network, the population model, the database and the command view are in place. Next come the animated 3D map with an interactive generator (phase 2), the fidelity and privacy audit with an anomaly detector (phase 3), and closing links and siting chargers (phase 4).
 
+**Live:** https://synthmove-eth.vercel.app
+
 An independent project. It is not affiliated with or endorsed by ETH Zurich or Universitas Gadjah Mada.
 
 ## How it fits together
