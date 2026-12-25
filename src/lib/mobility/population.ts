@@ -49,7 +49,8 @@ export function generatePopulation(network: CityNetwork, params: PopulationParam
 
   const homes = zones.filter((z) => z.type === "RESIDENTIAL");
   const lodgings = zones.filter((z) => z.type === "COMMERCIAL" || z.type === "TRANSIT_HUB" || z.type === "LEISURE").filter((z) => reach(z, homes[0]!) < Infinity);
-  const offices = zones.filter((z) => z.type === "WORK_EDU" || z.type === "COMMERCIAL");
+  const { jobs } = generator.profile;
+  const offices = zones.filter((z) => (jobs ? (jobs[z.key] ?? 0) > 0 : z.type === "WORK_EDU" || z.type === "COMMERCIAL"));
   const campuses = zones.filter((z) => z.type === "WORK_EDU");
   const outings = zones.filter((z) => DISCRETIONARY[z.type]);
 
@@ -59,7 +60,8 @@ export function generatePopulation(network: CityNetwork, params: PopulationParam
     const cohort: Cohort = random() < params.visitorShare ? "VISITOR" : random() < generator.profile.studentShare ? "STUDENT" : "COMMUTER";
     const visitor = cohort === "VISITOR";
     const home = index.get(pick(random, visitor ? lodgings : homes, (z) => z.weight))!;
-    const anchor = visitor ? null : index.get(pick(random, cohort === "STUDENT" ? campuses : offices, (z) => z.weight * (z.type === "COMMERCIAL" ? 0.5 : 1) * gravity(home, index.get(z)!, 20)))!;
+    const pull = (z: Zone) => (cohort === "COMMUTER" && jobs ? jobs[z.key]! : z.weight * (z.type === "COMMERCIAL" ? 0.5 : 1));
+    const anchor = visitor ? null : index.get(pick(random, (cohort === "STUDENT" ? campuses : offices).filter((z) => index.get(z) !== home), (z) => pull(z) * gravity(home, index.get(z)!, 20)))!;
 
     // Exploration and preferential return over the history. Whether a place can be explored at all depends on the network.
     const visits = new Map<number, number>();

@@ -47,7 +47,7 @@ describe("the seeder", () => {
       expect(twin.links).toHaveLength(NETWORKS[city].links.length);
       expect(twin.zones).toHaveLength(NETWORKS[city].zones.length);
       expect(twin.anomalies).toHaveLength(6);
-      expect(twin.run.metrics).toMatchObject({ publishedTests: city === "ZRH" ? 5 : 0, copies: 0 });
+      expect(twin.run.metrics).toMatchObject({ publishedTests: city === "ZRH" ? 4 : 0, copies: 0 });
       expect(twin.run.agentCount).toBe(1500);
       expect(twin.zones.some((z) => z.chargersKw > 0)).toBe(true);
     }

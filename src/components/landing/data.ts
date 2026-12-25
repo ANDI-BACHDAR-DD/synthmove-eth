@@ -10,7 +10,7 @@ export const SHOWN = 750;
 export function landingCity(city: City) {
   const { agents, summary } = buildSample(city);
   return {
-    links: NETWORKS[city].links.map(({ type, line }) => ({ type, line })),
+    links: NETWORKS[city].links.map(({ code, type, line }) => ({ code, type, line })),
     agents: agents.slice(0, SHOWN).map((a): Agent => ({ id: a.id, cohort: a.cohort, mode: a.mode, stops: a.stops, trips: a.trips })),
     moving: summary.moving,
   };

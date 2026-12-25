@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import type { Shape } from "@/lib/fidelity/audit";
+import type { Charging } from "@/lib/mobility/siting";
 import { clock } from "@/lib/mobility/types";
 import { formatNumber } from "@/lib/utils";
 
@@ -26,9 +27,17 @@ const Tip = ({ title, rows }: { title: string; rows: readonly Row[] }) => (
     {rows.map((r) => <p key={r.name} className="flex items-center gap-2 text-muted"><span className="size-2 rounded-sm" style={{ background: r.color }} />{r.name}<span className="num ml-auto pl-3 text-ink">{r.value}</span></p>)}
   </div>
 );
-const Frame = ({ label, height, children }: { label: string; height: number; children: ReactNode }) => (
-  <div role="img" aria-label={label} style={{ height }}><ResponsiveContainer width="100%" height="100%">{children as never}</ResponsiveContainer></div>
-);
+function Frame({ label, height, children }: { label: string; height: number; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  // In a tab that is closed on a phone there is no room to measure, so the chart waits until there is.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const watch = new ResizeObserver(([entry]) => setShown(entry!.contentRect.width > 0));
+    watch.observe(box.current!);
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={box} role="img" aria-label={label} style={{ height }}>{shown && <ResponsiveContainer width="100%" height="100%">{children as never}</ResponsiveContainer>}</div>;
+}
 
 /** Shares of the same classes side by side. */
 export function ClassBars({ label, classes, model, other, names }: { label: string; classes: readonly string[]; model: readonly number[]; other: readonly number[]; names: { model: string; other: string } }) {
@@ -87,9 +96,35 @@ export function LogLog({ label, shape, names }: { label: string; shape: Shape; n
   );
 }
 
+const LOAD = [["home", "At home", "#8492ab"], ["public", "Public, today", "#b4690e"], ["added", "New chargers", "#fbbf24"]] as const;
+/** Power through the day, stacked by where it is drawn, over the line of the day before. */
+export function LoadCurve({ before, after }: { before: Pick<Charging, "home" | "public" | "added">; after: Pick<Charging, "home" | "public" | "added"> }) {
+  const step = 1440 / after.home.length;
+  const data = after.home.map((home, i) => ({ minute: i * step, home, public: after.public[i]!, added: after.added[i]!, was: before.home[i]! + before.public[i]! + before.added[i]! }));
+  const ticks = ticksTo(Math.max(...data.map((d) => Math.max(d.was, d.home + d.public + d.added))));
+  return (
+    <>
+      <ul className="mb-1 flex flex-wrap gap-x-3 text-xs text-muted">
+        {LOAD.map(([key, name, color]) => <li key={key} className="flex items-center gap-1.5"><span className="size-2 rounded-sm" style={{ background: color }} aria-hidden />{name}</li>)}
+        <li className="flex items-center gap-1.5"><span className="h-px w-3 bg-ink" aria-hidden />Before</li>
+      </ul>
+      <Frame label={`Charging load through the day, up to ${formatNumber(Math.max(...data.map((d) => d.home + d.public + d.added)))} kW per 1,000 electric cars`} height={150}>
+        <ComposedChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }} accessibilityLayer={false}>
+          <CartesianGrid vertical={false} stroke={GRID} />
+          <XAxis dataKey="minute" type="number" domain={[0, 1440]} ticks={[0, 360, 720, 1080, 1440]} tick={{ ...TICK, fontSize: 11 }} tickLine={false} axisLine={{ stroke: "rgb(255 255 255 / 0.2)" }} tickFormatter={(m: number) => (m === 1440 ? "24" : String(m / 60).padStart(2, "0"))} />
+          <YAxis domain={[0, ticks.at(-1)!]} ticks={ticks} tick={{ ...TICK, fontSize: 11 }} tickLine={false} axisLine={false} width={34} tickFormatter={(v: number) => formatNumber(v)} />
+          <Tooltip cursor={{ stroke: "rgb(255 255 255 / 0.35)" }} content={({ active, payload }) => { const d = payload?.[0]?.payload as (typeof data)[number] | undefined; return active && d ? <Tip title={clock(d.minute)} rows={[...LOAD.map(([key, name, color]) => ({ name, color, value: `${formatNumber(d[key])} kW` })), { name: "Before", color: "#e9eef6", value: `${formatNumber(d.was)} kW` }]} /> : null; }} />
+          {LOAD.map(([key, , color]) => <Area key={key} dataKey={key} stackId="load" type="monotone" stroke="#0b0e15" strokeWidth={1} fill={color} fillOpacity={0.85} isAnimationActive={false} activeDot={false} />)}
+          <Line dataKey="was" type="monotone" stroke="#e9eef6" strokeWidth={1.5} dot={false} isAnimationActive={false} activeDot={false} />
+        </ComposedChart>
+      </Frame>
+    </>
+  );
+}
+
 /** Round steps from 0 to at least the highest value. */
 function ticksTo(top: number): number[] {
-  const step = [5, 10, 20, 25, 50, 100, 150, 200, 250, 500].find((s) => s * 4 >= top) ?? 1000;
+  const step = [5, 10, 20, 25, 50, 100, 150, 200, 250, 300, 400, 500].find((s) => s * 4 >= top) ?? 1000;
   return Array.from({ length: Math.ceil(top / step) + 1 }, (_, i) => i * step);
 }
 

@@ -24,7 +24,7 @@ export function toLatex(audit: Audit, city: string, population: string): string 
   return `% Needs \\usepackage{booktabs}
 \\begin{table}[t]
 \\centering
-\\caption{Fidelity and privacy of the population \`\`${escape(population)}'' (${escape(city)}, ${audit.people} people). JSD in bits, $W_1$ in km. In brackets: what a redraw stays below in 99\\% of cases.${audit.published ? ` Published statistics: ${escape([...new Set([...audit.published.distributions, ...audit.published.averages].map((x) => SOURCES[x.source].name))].join("; "))}.` : " No published reference was available for this city."}}
+\\caption{Fidelity and privacy of the population \`\`${escape(population)}'' (${escape(city)}, ${audit.people} people). JSD in bits, $W_1$ in km. In brackets: what two draws of one city stay below, 99\\% for all measures together, from 999 permutations.${audit.published ? ` Published statistics: ${escape([...new Set([...audit.published.distributions, ...audit.published.averages].map((x) => SOURCES[x.source].name))].join("; "))}.` : " No published reference was available for this city."}}
 \\begin{tabular}{lrrl}
 \\toprule
 Measure & JSD & $W_1$ & Result \\\\

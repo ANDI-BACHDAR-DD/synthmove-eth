@@ -10,7 +10,7 @@ export default function SignupPage() {
     <AuthCard title="Create an account">
       <SignupForm />
       <GoogleButton />
-      <p className="text-sm text-muted">Already have one? <Link href="/login" className="text-ink underline underline-offset-4">Log in</Link></p>
+      <p className="text-sm text-muted">Already have one? <Link prefetch={false} href="/login" className="text-ink underline underline-offset-4">Log in</Link></p>
     </AuthCard>
   );
 }

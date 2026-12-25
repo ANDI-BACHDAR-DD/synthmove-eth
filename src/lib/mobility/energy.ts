@@ -28,8 +28,12 @@ const RESERVE = 12;
 
 type Day = { arrivals: number[]; charges: NonNullable<Agent["charges"]>; end: number };
 
+/** Power of the charger a driver finds at a stop, in kW. Zero without one. */
+export type Plugs = (agent: Agent, stop: number) => number;
+export const stationsOf = (zones: Generator["zones"]): Plugs => (agent, stop) => Math.min(PUBLIC_KW, zones[agent.stops[stop]![2]]!.chargersKw);
+
 /** One day of a battery: what is left on every arrival, and where the driver plugs in. */
-function drive(agent: Agent, ev: NonNullable<Agent["ev"]>, start: number, used: readonly number[], zones: Generator["zones"]): Day {
+export function drive(agent: Agent, ev: NonNullable<Agent["ev"]>, start: number, used: readonly number[], plugs: Plugs): Day {
   const day: Day = { arrivals: [], charges: [], end: start };
   let soc = start;
   agent.trips.forEach((trip, i) => {
@@ -38,9 +42,8 @@ function drive(agent: Agent, ev: NonNullable<Agent["ev"]>, start: number, used: 
     const last = i === agent.trips.length - 1;
     const arrival = trip.times.at(-1)!;
     const dwell = (last ? 1440 : agent.trips[i + 1]!.times[0]!) - arrival;
-    const station = zones[agent.stops[i + 1]![2]]!.chargersKw;
     const atHome = last && ev.homeCharger && soc < ev.plugBelow;
-    const kw = atHome ? HOME_KW : !last && soc < LOW_SOC && dwell > LEAST_DWELL && station > 0 ? Math.min(PUBLIC_KW, station) : 0;
+    const kw = atHome ? HOME_KW : !last && soc < LOW_SOC && dwell > LEAST_DWELL ? plugs(agent, i + 1) : 0;
     if (!kw) return;
     const minutes = Math.min(dwell - PLUG_MINUTES, (((FULL_ENOUGH - soc) / 100) * ev.kwh * 60) / kw);
     if (minutes < 5) return;
@@ -52,31 +55,34 @@ function drive(agent: Agent, ev: NonNullable<Agent["ev"]>, start: number, used: 
   return day;
 }
 
-const energyOfTrips = (agent: Agent, router: Router) => agent.trips.map((t) => t.links.reduce((sum, seq) => sum + linkEnergy(router, seq), 0));
+export const energyOfTrips = (agent: Agent, router: Router) => agent.trips.map((t) => t.links.reduce((sum, seq) => sum + linkEnergy(router, seq), 0));
+
+/** What the next day starts with. Who is nearly empty and found no charger has charged somewhere outside of the usual day. */
+export const overnight = (soc: number) => (soc < RESERVE ? FULL_ENOUGH : soc);
+
+/** Lives the same day a number of times, different for every car, and returns the charge it then starts with. */
+export function settle(agent: Agent, used: readonly number[], plugs: Plugs, start = agent.ev!.socStart): number {
+  const days = BATTERY_DAYS[0] + (BATTERY_DAYS[1] - BATTERY_DAYS[0]) * seeded(`${agent.id}:${start}`)();
+  let soc = start;
+  for (let d = 0; d < days; d++) soc = overnight(drive(agent, agent.ev!, soc, used, plugs).end);
+  return soc;
+}
 
 /**
  * Finds the charge every car starts the day with, by living the same day over and over. A battery holds several days of driving, so
  * nobody charges every night, and on any one day a city charges about as much as it drives. Changes the agents in place.
  */
 export function settleBatteries(agents: Agent[], { router, zones }: Generator): void {
-  for (const agent of agents) {
-    if (!agent.ev) continue;
-    const used = energyOfTrips(agent, router);
-    let soc = agent.ev.socStart;
-    const days = BATTERY_DAYS[0] + (BATTERY_DAYS[1] - BATTERY_DAYS[0]) * seeded(`${agent.id}:${soc}`)();
-    for (let d = 0; d < days; d++) {
-      soc = drive(agent, agent.ev, soc, used, zones).end;
-      if (soc < RESERVE) soc = FULL_ENOUGH;
-    }
-    agent.ev.socStart = Math.round(soc);
-  }
+  const plugs = stationsOf(zones);
+  for (const agent of agents) if (agent.ev) agent.ev.socStart = Math.round(settle(agent, energyOfTrips(agent, router), plugs));
 }
 
 /** Drives every battery through its day and decides at each stop whether to charge. Changes the agents in place. */
 export function applyEnergy(agents: Agent[], { router, zones }: Generator): void {
+  const plugs = stationsOf(zones);
   for (const agent of agents) {
     if (!agent.ev) continue;
-    const { arrivals, charges } = drive(agent, agent.ev, agent.ev.socStart, energyOfTrips(agent, router), zones);
+    const { arrivals, charges } = drive(agent, agent.ev, agent.ev.socStart, energyOfTrips(agent, router), plugs);
     agent.trips.forEach((trip, i) => { trip.soc = arrivals[i]!; });
     if (charges.length) agent.charges = charges;
     else delete agent.charges;

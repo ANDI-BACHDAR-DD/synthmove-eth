@@ -44,9 +44,6 @@ function compare(base: Omit<Comparison, "published" | "model" | "n" | "jsd" | "w
   return { ...rest, published: shares(rest.published), model: shares(counts), n: counts.reduce((a, b) => a + b, 0), jsd, wasserstein: edges ? wassersteinOfClasses(edges, rest.published, counts) : null, fitted, passes: jsd <= LARGEST_JSD };
 }
 
-/** The quarter of the city each workplace zone lies in, for the four that the statistics name. */
-const QUARTERS: Record<string, string> = { "eth-zentrum": "Kreis 1", paradeplatz: "Kreis 1", bahnhofstrasse: "Kreis 1", "enge-offices": "Enge", "zurich-west": "Escher Wyss" };
-
 /** What is published about the people who live in Zurich, next to the model's residents. Null for a city without such numbers. */
 export function comparePublished(city: City, agents: readonly Agent[], router: Router): { distributions: Comparison[]; averages: Average[] } | null {
   if (city !== "ZRH") return null;
@@ -58,9 +55,8 @@ export function comparePublished(city: City, agents: readonly Agent[], router: R
 
   const work = legs.filter((l) => l.trip.purpose === "WORK");
   const zones = router.network.zones;
-  const quarters = ["Kreis 1", "Enge", "Altstetten", "Escher Wyss"];
-  const places = work.map((l) => QUARTERS[zones[l.to[2]]!.key]);
-  const byQuarter = [...quarters.map((q) => places.filter((p) => p === q).length), places.filter((p) => !p).length];
+  const quarters = PROFILES.ZRH.workShares!;
+  const byQuarter = quarters.map((q) => work.filter((l) => q.zones.includes(zones[l.to[2]]!.key)).length);
 
   /** A ride counts as a train when most of it is on rails that are not a street. */
   const byRail = (links: readonly number[]) => { let [rail, all] = [0, 0]; for (const l of links) { const { type, lengthM } = router.link(l); all += lengthM; if (type === "RAIL") rail += lengthM; } return rail > all / 2; };
@@ -76,7 +72,7 @@ export function comparePublished(city: City, agents: readonly Agent[], router: R
         id: "car-length", name: "Length of car trips up to 5 km", classes: ["Up to 1 km", "1 to 3 km", "3 to 5 km"], edges: [0, 1, 3, 5], published: [5, 24, 13], counts: histogram(near, [0, 1, 3, 5]), source: "cities",
         note: `Table 4. Of the residents' car trips 59% are longer than 5 km and many of them leave the city, which the twin cannot do: there it is ${Math.round(beyond * 100)}%. So only the shorter ones are compared.`,
       }),
-      compare({ id: "workplace", name: "Where residents work", classes: [...quarters, "Elsewhere"], published: [15, 7, 7, 7, 64], counts: byQuarter, source: "commuters", note: "People who live and work in the city. ETH Zentrum is counted to Kreis 1. The twin has no offices in Altstetten." }),
+      compare({ id: "workplace", name: "Where residents work", classes: quarters.map((q) => q.quarter), published: quarters.map((q) => q.percent), counts: byQuarter, source: "commuters", fitted: true, note: "People who live and work in the city. ETH Zentrum is counted to Kreis 1. This check failed at first, with 51% of the jobs in Kreis 1 (JSD 0.224). The workplaces were then fitted to it, so it is no longer a test." }),
       compare({ id: "commute-mode", name: "How residents get to work", classes: ["Tram and bus", "Bicycle", "On foot", "Train, car, other"], published: [50, 20, 12, 18], counts: count(ways, 4), source: "commuters", note: "People who live and work in the city. The last class is what the other three leave." }),
       compare({ id: "mode-split", name: "Main mode of all trips", classes: ["Car", "Public transport", "Bicycle", "On foot"], published: [target.CAR!, target.TRANSIT!, target.BIKE!, target.WALK!], counts: count(choice, 4), source: "cities", fitted: true, note: "The model is fitted to these shares, so agreement here is no evidence." }),
     ],

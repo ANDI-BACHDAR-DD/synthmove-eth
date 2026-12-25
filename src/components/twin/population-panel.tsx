@@ -50,7 +50,7 @@ function SavedRuns({ twin, runs, viewing, onLeave }: { twin: Twin; runs: readonl
   });
   const row = (id: string, href: string, name: string, sub: string, extra?: ReactNode) => (
     <li key={id} className={cn("flex items-center rounded-lg", viewing === id && "bg-white/8")}>
-      <Link href={href} scroll={false} onClick={onLeave} aria-current={viewing === id ? "true" : undefined} className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm hover:bg-white/6"><span className="block truncate">{name}</span><span className="text-xs text-muted">{sub}</span></Link>{extra}
+      <Link prefetch={false} href={href} scroll={false} onClick={onLeave} aria-current={viewing === id ? "true" : undefined} className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-sm hover:bg-white/6"><span className="block truncate">{name}</span><span className="text-xs text-muted">{sub}</span></Link>{extra}
     </li>
   );
   return (

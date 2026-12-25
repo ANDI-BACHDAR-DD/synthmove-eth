@@ -107,15 +107,25 @@ export type Privacy = {
   passes: boolean;
 };
 
+/** What the reference looks like from within. It is the same for every population held against it, so it is worked out once. */
+const within = new WeakMap<readonly Agent[], { days: Days; known: Track[]; control: number[] }>();
+function lookWithin(network: CityNetwork, reference: readonly Agent[]) {
+  let seen = within.get(reference);
+  if (!seen) {
+    const days = new Days(network);
+    const known = reference.map((a) => days.track(a));
+    within.set(reference, (seen = { days, known, control: known.map((d, i) => days.nearest(d, known, i)) }));
+  }
+  return seen;
+}
+
 /**
  * Nearest-neighbour audit. Unrelated people resemble each other too, because everyone shares one network. So what counts is not that
  * someone has a near twin, but whether that is more common than within the reference itself. The excess is scaled as in the
  * Anonymeter framework (Giomi et al., 2023): (attack - control) / (1 - control).
  */
 export function auditPrivacy(network: CityNetwork, people: readonly Agent[], reference: readonly Agent[]): Privacy {
-  const days = new Days(network);
-  const known = reference.map((a) => days.track(a));
-  const control = known.map((d, i) => days.nearest(d, known, i));
+  const { days, known, control } = lookWithin(network, reference);
   const nearest = people.map((a) => days.nearest(days.track(a), known));
   const threshold = quantile(control, CONTROL_SHARE);
   const share = (xs: readonly number[]) => xs.filter((d) => d < threshold).length / xs.length;

@@ -10,13 +10,15 @@ export function quantile(xs: readonly number[], q: number): number {
 }
 
 /** Jensen-Shannon divergence in bits: 0 for the same distribution, 1 for two that share nothing. Takes counts or shares. */
-export function jensenShannon(p: readonly number[], q: readonly number[]): number {
+export function jensenShannon(p: ArrayLike<number>, q: ArrayLike<number>): number {
   if (p.length !== q.length) throw new Error("Both distributions need the same classes");
-  const [totalP, totalQ] = [sum(p), sum(q)];
+  let [totalP, totalQ] = [0, 0];
+  for (let i = 0; i < p.length; i++) { totalP += p[i]!; totalQ += q[i]!; }
   if (!(totalP > 0) || !(totalQ > 0)) return totalP === totalQ ? 0 : 1;
   let d = 0;
   for (let i = 0; i < p.length; i++) {
-    const [a, b] = [p[i]! / totalP, q[i]! / totalQ];
+    const a = p[i]! / totalP;
+    const b = q[i]! / totalQ;
     const m = (a + b) / 2;
     if (a > 0) d += (a / 2) * Math.log2(a / m);
     if (b > 0) d += (b / 2) * Math.log2(b / m);

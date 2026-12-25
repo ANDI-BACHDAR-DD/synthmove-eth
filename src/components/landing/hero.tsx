@@ -1,8 +1,10 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AUTHOR } from "@/lib/author";
 import { CITY_NAMES } from "@/lib/city";
 import type { LngLat } from "@/lib/geo";
 import { Playback } from "@/lib/mobility/position";
@@ -15,6 +17,8 @@ import { LINK_STYLE, MODE_STYLE } from "../mode-style";
 import { Button } from "../ui/button";
 import type { LandingCity } from "./data";
 
+const Stage = dynamic(() => import("./stage"), { ssr: false });
+
 /** Minutes of the city's day that pass in one second. */
 const SPEED = 14;
 /** What the picture is fitted to: the dense part of each city. */
@@ -24,6 +28,10 @@ export function Hero({ cities, action, children }: { cities: Record<City, Landin
   const [city, setCity] = useState<City>("ZRH");
   const [minute, setMinute] = useState(446);
   const [playing, setPlaying] = useState(false);
+  // The 3D city is large, so it comes after the page is there, and only where it fits and may move.
+  const [stage, setStage] = useState(false);
+  const [live, setLive] = useState<City | null>(null);
+  const drawn = useRef(true);
   const canvas = useRef<HTMLCanvasElement>(null);
   const time = useRef(446);
   const data = cities[city];
@@ -34,6 +42,13 @@ export function Hero({ cities, action, children }: { cities: Record<City, Landin
     const id = requestAnimationFrame(() => setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches));
     return () => cancelAnimationFrame(id);
   }, []);
+
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 1024px)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !document.createElement("canvas").getContext("webgl2")) return;
+    const id = setTimeout(() => setStage(true), 900);
+    return () => clearTimeout(id);
+  }, []);
+  useEffect(() => { drawn.current = live !== city; canvas.current?.dispatchEvent(new Event("jump")); }, [live, city]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -74,7 +89,7 @@ export function Hero({ cities, action, children }: { cities: Record<City, Landin
       context.fill();
     };
     const draw = () => {
-      if (!streets.width || !streets.height) return;
+      if (!streets.width || !streets.height || !drawn.current) return;
       context.clearRect(0, 0, width, height);
       context.globalAlpha = 1;
       context.drawImage(streets, 0, 0, width, height);
@@ -122,25 +137,31 @@ export function Hero({ cities, action, children }: { cities: Record<City, Landin
 
   return (
     <section className="relative isolate flex min-h-dvh flex-col overflow-hidden">
-      <canvas ref={canvas} className="absolute inset-0 -z-10 size-full" role="img" aria-label={`Map of ${CITY_NAMES[city]} with synthetic people on their way`} />
-      <header className="flex items-center justify-between px-4 py-4 sm:px-8">
+      <canvas ref={canvas} className={cn("absolute inset-0 -z-20 size-full transition-opacity duration-1000", live === city && "opacity-0")} role="img" aria-label={`Map of ${CITY_NAMES[city]} with synthetic people on their way`} />
+      {stage && <div aria-hidden data-stage={live === city ? "live" : "waiting"} className={cn("absolute inset-0 -z-20 transition-opacity duration-[1600ms]", live === city ? "opacity-100" : "opacity-0")}><Stage key={city} city={city} data={data} time={time} onReady={() => setLive(city)} /></div>}
+      <div aria-hidden className="absolute inset-0 -z-10 hidden bg-[linear-gradient(90deg,#07090e_4%,rgb(7_9_14/0.86)_30%,transparent_62%),linear-gradient(0deg,rgb(7_9_14/0.9),transparent_26%)] lg:block" />
+      <header className="flex items-center gap-1 px-4 py-4 sm:px-8 sm:py-6">
         <Logo />
-        <Button asChild variant="ghost" size="sm"><Link href="/login">Log in</Link></Button>
+        <nav aria-label="Author" className="ml-auto flex items-center gap-1 max-sm:hidden">
+          <Button asChild variant="ghost" size="sm"><a href={AUTHOR.portfolio} target="_blank" rel="noreferrer">Portfolio</a></Button>
+          <Button asChild variant="ghost" size="sm"><a href={AUTHOR.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></Button>
+        </nav>
+        <Button asChild variant="outline" size="sm" className="ml-auto sm:ml-2"><Link prefetch={false} href="/login">Log in</Link></Button>
       </header>
       <div className="mt-[42svh] flex flex-1 items-center px-4 pb-8 sm:px-8 lg:mt-0 lg:pb-0">
         <div className="max-w-xl">
-          <h1 className="text-[2.5rem] sm:text-6xl">1,500 people who do not exist, one day in {CITY_NAMES[city]}</h1>
-          <p className="mt-5 max-w-lg text-lg text-muted">Each has a home, a job or a lecture, habits, and a way to get there. They follow a mobility model on a real network, so a city can be tested without following anyone.</p>
+          <h1 className="text-[2.6rem] sm:text-7xl">1,500 people who do not exist, one day in {CITY_NAMES[city]}</h1>
+          <p className="mt-5 max-w-lg text-lg text-muted">Each has a home, a job or a lecture, habits, and a way to get there. Cut a bridge or place a charger, and see what their day becomes. Nobody real was followed for it.</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">{action}<Button asChild variant="outline" size="lg"><Link href="/signup">Create an account</Link></Button></div>
           {children}
         </div>
       </div>
-      <div className="glass flex flex-col gap-3 border-x-0 border-b-0 px-4 py-3 sm:px-8 lg:flex-row lg:items-center lg:gap-6">
+      <div className="glass flex flex-col gap-3 px-4 py-3 max-sm:border-x-0 max-sm:border-b-0 sm:mx-6 sm:mb-6 sm:rounded-3xl sm:px-5 lg:flex-row lg:items-center lg:gap-6">
         <div className="flex items-center gap-3">
           <Button variant="outline" size="icon" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause the day" : "Play the day"}>{playing ? <Pause /> : <Play />}</Button>
           <span className="num w-[5ch] text-2xl">{clock(minute)}</span>
-          <div role="group" aria-label="City" className="ml-auto flex rounded-lg border p-0.5 lg:ml-3">
-            {CITIES.map((c) => <button key={c} type="button" aria-pressed={c === city} onClick={() => setCity(c)} className={cn("h-8 rounded-md px-3 text-sm", c === city ? "bg-white/14 text-ink" : "text-muted hover:text-ink")}>{CITY_NAMES[c]}</button>)}
+          <div role="group" aria-label="City" className="ml-auto flex rounded-xl bg-white/6 p-0.5 lg:ml-3">
+            {CITIES.map((c) => <button key={c} type="button" aria-pressed={c === city} onClick={() => setCity(c)} className={cn("h-8 rounded-[0.6rem] px-3 text-sm", c === city ? "bg-white/14 text-ink" : "text-muted hover:text-ink")}>{CITY_NAMES[c]}</button>)}
           </div>
         </div>
         <DayChart moving={data.moving} minute={minute} onMinute={jump} className="h-12 lg:flex-1" />

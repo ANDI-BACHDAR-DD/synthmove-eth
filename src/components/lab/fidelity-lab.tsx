@@ -77,14 +77,15 @@ function Published({ audit, city }: { audit: Audit; city: string }) {
 }
 
 function Reference({ audit }: { audit: Audit }) {
-  const { measures, gyration, jump, scaling, standIn } = audit;
+  const { measures, gyration, jump, scaling, standIn, referenceLuck } = audit;
   const names = { model: standIn ? "Second draw" : "This population", other: "Reference population" };
   const same = measures.every((m) => m.withinChance);
   const classes = (edges: readonly number[], digits: number) => edges.slice(0, -1).map((e, i) => `${formatNumber(e, digits)} to ${formatNumber(edges[i + 1]!, digits)} km`);
   return (
     <Section title="Against the reference population" lead={<>
       <p className="text-lg text-ink">{standIn ? (same ? "Two draws of the same settings agree." : "Two draws of the same settings differ more than expected.") : same ? "It moves like the reference population." : "It moves differently from the reference population."}</p>
-      <p>{standIn ? "This is the reference itself, so a second draw of the same settings, with other random numbers, takes its place here. " : ""}The bracket is what a redraw of the reference stays below in 99 of 100 cases. Anything under it can be chance. Between zones there is no order, so the matrix has no W₁.</p>
+      <p>{standIn ? "This is the reference itself, so a second draw of the same settings, with other random numbers, takes its place here. " : ""}The bracket is what two draws of one city stay below, in 99 of 100 cases for all five numbers together. It comes from shuffling the people between both populations 999 times. Anything under it can be chance. Between zones there is no order, so the matrix has no W₁.</p>
+      {Math.abs(referenceLuck) > 2 && <p>Read this one with care: the reference is itself an unusual draw. Its mean radius of gyration lies {formatNumber(Math.abs(referenceLuck), 1)} standard deviations {referenceLuck < 0 ? "below" : "above"} that of 300 others, so more than 1 in 100 new draws differ from it. Its seed was kept as it was.</p>}
     </>}>
       <div className="mt-5 overflow-x-auto">
         <Table head={["Measure", "JSD in bit", "W₁ in km", "Result"]} rows={measures.map((m) => [m.name, <Against key="j" value={m.jsd} chance={m.jsdByChance} digits={4} />, m.wasserstein === null ? "none" : <Against key="w" value={m.wasserstein} chance={m.wassersteinByChance!} digits={3} />, <Badge key="r" is={m.withinChance ? "good" : "none"}>{m.withinChance ? "Same" : "Differs"}</Badge>])} />
@@ -147,7 +148,7 @@ export default function FidelityLab({ work, city, population, onClose }: { work:
           </header>
           <div className="quiet-scroll flex-1 overflow-y-auto px-4 lg:px-8 [&>section:first-child]:border-t-0">
             {audit ? <><Published audit={audit} city={city} /><Reference audit={audit} /><PrivacyPart audit={audit} /></>
-              : <p role="status" className="grid min-h-60 place-items-center text-muted">{work.state === "failed" ? "The audit could not be made in this browser. Reload the page and try again." : "Comparing the population, redrawing the reference eight times"}</p>}
+              : <p role="status" className="grid min-h-60 place-items-center text-muted">{work.state === "failed" ? "The audit could not be made in this browser. Reload the page and try again." : "Comparing the population, shuffling its people 999 times"}</p>}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

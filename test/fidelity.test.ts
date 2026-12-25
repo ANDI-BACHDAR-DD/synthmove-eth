@@ -4,9 +4,10 @@ import { auditPopulation, metricsOf } from "@/lib/fidelity/audit";
 import { toLatex } from "@/lib/fidelity/latex";
 import { jumpKm, legsOf, originDestination, travelledKm } from "@/lib/fidelity/measures";
 import { auditPrivacy, Days, hausdorff } from "@/lib/fidelity/privacy";
+import { compareByShuffling } from "@/lib/fidelity/permutation";
 import { comparePublished, LARGEST_JSD } from "@/lib/fidelity/published";
 import { histogram, jensenShannon, quantile, tailScaling, wasserstein, wassersteinOfClasses } from "@/lib/fidelity/stats";
-import { createGenerator, synthesize } from "@/lib/mobility/population";
+import { createGenerator, generatePopulation, synthesize } from "@/lib/mobility/population";
 import { normal, seeded } from "@/lib/mobility/random";
 import { defaultSettings, toParams } from "@/lib/mobility/settings";
 import { radiusOfGyration } from "@/lib/mobility/summary";
@@ -99,16 +100,32 @@ describe.each(CITIES)("the audit of %s", (city) => {
   const sample = buildSample(city).agents;
   const make = (change: Partial<typeof settings>) => { const s = { ...settings, ...change }; return auditPopulation(city, synthesize(NETWORKS[city], toParams(city, s)), s, false); };
 
-  it("finds that another draw of the same settings is the same city", () => {
+  it("stands a second draw in for the reference, and finds no copies in new draws", () => {
     const own = auditPopulation(city, sample, settings, true);
     expect(own.standIn).toBe(true);
+    expect(own.referenceLuck).toBeCloseTo(city === "ZRH" ? -2.2 : 0.1, 0);
     for (const audit of [own, make({ seed: "another-draw" })]) {
-      for (const m of audit.measures) expect(m.withinChance, m.id).toBe(true);
       expect(audit.privacy.passes).toBe(true);
       expect(audit.privacy.copies).toBe(0);
       expect(audit.privacy.safety).toBeGreaterThan(0.95);
     }
   });
+
+  // Pairs must be independent: comparisons that share the reference also share its luck. The one of Zurich is an unusual draw, with a mean
+  // radius of gyration 2.2 standard deviations below that of 300 others, so it differs from more than 1 in 100 new draws.
+  it("tells two draws of one city apart in about 1 of 100 cases", () => {
+    const network = NETWORKS[city];
+    const generator = createGenerator(network);
+    const draw = (seed: string, agents: number) => generatePopulation(network, { ...toParams(city, { ...settings, agents }), seed }, generator);
+    const edges = { gyration: Array.from({ length: 13 }, (_, i) => i * 0.5), jump: Array.from({ length: 15 }, (_, i) => 0.1 * 10 ** (i / 7)) };
+    let alarms = 0;
+    for (let k = 0; k < 16; k++) {
+      const n = k % 2 ? 300 : 1200;
+      const gaps = Object.values(compareByShuffling(draw(`left-${k}`, n), draw(`right-${k}`, n), edges, network.zones.length));
+      if (gaps.some((g) => g.jsd > g.jsdByChance || (g.wasserstein !== null && g.wasserstein > g.wassersteinByChance!))) alarms++;
+    }
+    expect(alarms).toBeLessThanOrEqual(1);
+  }, 60_000);
 
   it("finds that other settings are another city", () => {
     const audit = make({ rho: 0.9, gamma: 0.1, visitorSharePct: 60, seed: "elsewhere" });
@@ -154,7 +171,7 @@ describe("the comparison with published numbers", () => {
       expect(d.published.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
       expect(d.passes).toBe(d.jsd <= LARGEST_JSD);
     }
-    expect(distributions.filter((d) => d.fitted).map((d) => d.id)).toEqual(["mode-split"]);
+    expect(distributions.filter((d) => d.fitted).map((d) => d.id)).toEqual(["workplace", "mode-split"]);
     expect(averages).toHaveLength(2);
   });
 

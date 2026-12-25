@@ -10,6 +10,10 @@ export type CityProfile = {
   target: Partial<Record<Choice, number>>;
   /** Constants of the mode choice, fitted to the target with `npm run calibrate`. */
   constants: Partial<Record<Choice, number>>;
+  /** How strongly each zone draws people who work there, fitted with `npm run calibrate` to the shares in `workShares`. Without it, offices and shops draw by their own weight. */
+  jobs?: Record<string, number>;
+  /** Published shares of workplaces by quarter, in percent, and the zones that make up each quarter. */
+  workShares?: readonly { quarter: string; percent: number; zones: readonly string[] }[];
   /** Average wait for public transport, in minutes. */
   transitWait: number;
   transitRoadKmh: number;
@@ -28,7 +32,19 @@ export const PROFILES: Record<City, CityProfile> = {
   ZRH: {
     // City of Zurich, Swiss microcensus 2021.
     target: { CAR: 0.285, TRANSIT: 0.33, BIKE: 0.09, WALK: 0.295 },
-    constants: { TRANSIT: 0, CAR: -0.48, BIKE: -1.14, WALK: 2.01 },
+    constants: { TRANSIT: 0, CAR: -0.49, BIKE: -1.17, WALK: 2.24 },
+    // People who live and work in the city, structural survey 2020 (Statistik Stadt Zürich). What is not named there is split by the weight of the zones.
+    workShares: [
+      { quarter: "Kreis 1", percent: 15, zones: ["eth-zentrum", "paradeplatz", "bahnhofstrasse"] },
+      { quarter: "Enge", percent: 7, zones: ["enge-offices"] },
+      { quarter: "Altstetten", percent: 7, zones: ["altstetten"] },
+      { quarter: "Escher Wyss", percent: 7, zones: ["zurich-west"] },
+      { quarter: "Elsewhere", percent: 64, zones: ["irchel", "sihlcity", "limmatplatz", "seefeld", "hoengg", "wipkingen", "oerlikon", "schaffhauserplatz", "aussersihl", "albisrieden", "triemli", "witikon", "bucheggplatz"] },
+    ],
+    jobs: {
+      "eth-zentrum": 2.71, paradeplatz: 1.94, bahnhofstrasse: 1.55, "enge-offices": 2.72, altstetten: 3.42, "zurich-west": 2.4, irchel: 2.2, sihlcity: 1.54, limmatplatz: 1.43, seefeld: 1.87,
+      hoengg: 2.64, wipkingen: 1.87, oerlikon: 2.86, schaffhauserplatz: 2.53, aussersihl: 2.64, albisrieden: 2.42, triemli: 2.2, witikon: 1.98, bucheggplatz: 1.32,
+    },
     transitWait: 4, transitRoadKmh: 17, studentShare: 0.24, homeChargerShare: 0.4,
     // Swiss consumer mix 2020 to 2022, Federal Office of Energy. Cars: mean of new cars in 2019. Rail: mobitool.
     gridKgPerKwh: 0.11, gramsPerKm: { CAR: 138, MOTORBIKE: 0, TRANSIT: 7.1, BIKE: 0, WALK: 0 },
