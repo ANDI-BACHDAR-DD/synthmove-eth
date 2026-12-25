@@ -8,7 +8,7 @@ import { NETWORKS } from "../network";
 import type { City } from "../network/types";
 
 /** Raise it whenever the network, the engine or the profiles change what the samples hold. The seeder then replaces them. */
-export const DATASET_VERSION = 3;
+export const DATASET_VERSION = 4;
 
 export type Sample = { params: PopulationParams; agents: Agent[]; anomalies: Anomaly[]; summary: Summary };
 

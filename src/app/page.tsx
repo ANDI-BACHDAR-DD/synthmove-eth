@@ -23,8 +23,8 @@ function findings() {
   const generator = createGenerator(NETWORKS.ZRH);
   const { agents } = buildSample("ZRH");
   const { distributions, averages } = comparePublished("ZRH", agents, generator.router)!;
-  const tests = [...distributions.filter((d) => !d.fitted), ...averages];
-  return { cut: sever(NETWORKS.ZRH, agents, new Set(["quaibruecke"]), generator), plan: planChargers(NETWORKS.ZRH, agents, generator, 4, 600, false), passed: tests.filter((t) => t.passes).length, tests: tests.length };
+  const tests = [...distributions.filter((d) => d.use === "test"), ...averages];
+  return { cut: sever(NETWORKS.ZRH, agents, new Set(["quaibruecke"]), generator), plan: planChargers(NETWORKS.ZRH, agents, generator, 4, 600, false), passed: tests.filter((t) => t.passes).length, tests: tests.length, way: averages.find((a) => a.id === "commute-minutes")! };
 }
 
 const STEPS = [
@@ -48,7 +48,7 @@ const Feature = ({ title, figure, figureText, text, shot, alt, flip }: { title: 
 const A = ({ href, children }: { href: string; children: ReactNode }) => <a className="underline decoration-white/30 underline-offset-4 hover:text-ink" href={href}>{children}</a>;
 
 export default function Home() {
-  const { cut, plan, passed, tests } = findings();
+  const { cut, plan, passed, tests, way } = findings();
   return (
     <main>
       <Hero cities={{ ZRH: landingCity("ZRH"), JOG: landingCity("JOG") }} action={<DemoButton size="lg" />}>
@@ -87,7 +87,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-5xl gap-x-14 gap-y-12 px-4 py-20 sm:px-8 md:grid-cols-2">
           <div>
             <h2 className="text-3xl">What holds up</h2>
-            <p className="mt-4 text-muted">Streets, bridges, rails and heights are real. People, chargers and road capacities are assumptions, written down in the repository. Held against published statistics of Zurich, {passed} of {tests} independent checks {passed === 1 ? "passes" : "pass"}: the way to work takes about as long as in reality, but short trips are missing and too few people take the tram. The fidelity lab in the demo shows every one of them.</p>
+            <p className="mt-4 text-muted">Streets, bridges, rails and heights are real. People, chargers and road capacities are assumptions, written down in the repository. Held against published statistics of Zurich, {passed} of {tests} independent checks {passed === 1 ? "passes" : "pass"}. The way to work takes {formatNumber(way.model)} minutes where it should take {way.published}, short trips are missing, and too few people take the tram. So compare one day of this twin with another, and do not read either as a forecast. The fidelity lab in the demo shows every one of them.</p>
           </div>
           <div>
             <h2 className="text-3xl">Sources</h2>

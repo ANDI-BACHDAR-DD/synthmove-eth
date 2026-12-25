@@ -90,7 +90,7 @@ export function auditPopulation(city: City, agents: readonly Agent[], settings: 
 
 /** The numbers of an audit that are kept with a saved population. */
 export function metricsOf(audit: Audit): Record<string, number> {
-  const tests = audit.published ? [...audit.published.distributions.filter((d) => !d.fitted), ...audit.published.averages] : [];
+  const tests = audit.published ? [...audit.published.distributions.filter((d) => d.use === "test"), ...audit.published.averages] : [];
   const round = (n: number) => Number(n.toFixed(4));
   return {
     publishedTests: tests.length, publishedPassed: tests.filter((t) => t.passes).length, meanGyrationKm: round(audit.gyration.means[1]),

@@ -6,7 +6,7 @@ export const CHOICES = ["TRANSIT", "CAR", "MOTORBIKE", "BIKE", "WALK"] as const;
 export type Choice = (typeof CHOICES)[number];
 
 export type CityProfile = {
-  /** Shares of the main modes the population is calibrated to. */
+  /** Shares of all trips by main mode, whoever makes them. The population is calibrated to them. */
   target: Partial<Record<Choice, number>>;
   /** Constants of the mode choice, fitted to the target with `npm run calibrate`. */
   constants: Partial<Record<Choice, number>>;
@@ -30,9 +30,9 @@ export type CityProfile = {
 
 export const PROFILES: Record<City, CityProfile> = {
   ZRH: {
-    // City of Zurich, Swiss microcensus 2021.
-    target: { CAR: 0.285, TRANSIT: 0.33, BIKE: 0.09, WALK: 0.295 },
-    constants: { TRANSIT: 0, CAR: -0.49, BIKE: -1.17, WALK: 2.24 },
+    // Trips that start or end in the city, whoever makes them: Städtevergleich Mobilität 2021, figure 21, page 19. 1% by other means is left out.
+    target: { CAR: 28 / 99, TRANSIT: 33 / 99, BIKE: 9 / 99, WALK: 29 / 99 },
+    constants: { TRANSIT: 0, CAR: -0.34, BIKE: -1, WALK: 2.28 },
     // People who live and work in the city, structural survey 2020 (Statistik Stadt Zürich). What is not named there is split by the weight of the zones.
     workShares: [
       { quarter: "Kreis 1", percent: 15, zones: ["eth-zentrum", "paradeplatz", "bahnhofstrasse"] },
@@ -54,7 +54,7 @@ export const PROFILES: Record<City, CityProfile> = {
   JOG: {
     // Persons counted at four crossings (Risdiyanto et al., 2021), with 12% on foot, more buses and more bicycles assumed.
     target: { MOTORBIKE: 0.65, CAR: 0.17, TRANSIT: 0.05, BIKE: 0.02, WALK: 0.11 },
-    constants: { TRANSIT: 0, CAR: -0.48, MOTORBIKE: 0.83, BIKE: -2, WALK: 2.67 },
+    constants: { TRANSIT: 0, CAR: -0.53, MOTORBIKE: 0.79, BIKE: -2.04, WALK: 2.6 },
     transitWait: 8, transitRoadKmh: 15, studentShare: 0.45, homeChargerShare: 0.55,
     // Java-Madura-Bali grid, factor of the Joint Crediting Mechanism. Fuel: WRI Indonesia (2020), with 9.8, 28 and 4 km per litre.
     gridKgPerKwh: 0.87, gramsPerKm: { CAR: 246, MOTORBIKE: 86, TRANSIT: 130, BIKE: 0, WALK: 0 },

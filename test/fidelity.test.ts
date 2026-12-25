@@ -171,13 +171,30 @@ describe("the comparison with published numbers", () => {
       expect(d.published.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
       expect(d.passes).toBe(d.jsd <= LARGEST_JSD);
     }
-    expect(distributions.filter((d) => d.fitted).map((d) => d.id)).toEqual(["workplace", "mode-split"]);
+    expect(distributions.map((d) => [d.id, d.use])).toEqual([["car-length", "test"], ["workplace", "fitted"], ["commute-mode", "test"], ["mode-split", "fitted"], ["resident-split", "context"]]);
     expect(averages).toHaveLength(2);
   });
 
-  it("leaves visitors out", () => {
+  it("counts visitors only where everyone in the city is meant", () => {
     const residents = agents.filter((a) => a.cohort !== "VISITOR");
-    expect(comparePublished("ZRH", agents, router)).toEqual(comparePublished("ZRH", residents, router));
+    const [all, without] = [agents, residents].map((a) => comparePublished("ZRH", a, router)!);
+    const { averages, distributions } = all!;
+    expect(averages).toEqual(without!.averages);
+    for (const d of distributions) {
+      const same = without!.distributions.find((x) => x.id === d.id)!;
+      if (d.id === "mode-split") { expect(d.n).toBe(legsOf(agents).length); expect(same.n).toBe(legsOf(residents).length); }
+      else expect(d).toEqual(same);
+    }
+  });
+
+  it("holds the published figures as printed", () => {
+    const { distributions, averages } = comparePublished("ZRH", agents, router)!;
+    const percent = (id: string, all: number) => distributions.find((d) => d.id === id)!.published.map((p) => Math.round(p * all * 100) / 100);
+    expect(percent("car-length", 42)).toEqual([5, 24, 13]);
+    expect(percent("mode-split", 99)).toEqual([28, 33, 9, 29]);
+    expect(percent("resident-split", 99)).toEqual([25, 25, 11, 38]);
+    expect(percent("commute-mode", 100)).toEqual([50, 20, 12, 18]);
+    expect(averages.map((a) => a.published)).toEqual([29, 2.69 / 0.834]);
   });
 
   it("measures trips along the network, never shorter than the straight line", () => {

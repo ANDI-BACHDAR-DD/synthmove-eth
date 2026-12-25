@@ -1,8 +1,9 @@
 // Fits what is assumed to what is published: the pull of the workplaces to the shares of the quarters, then the constants of the mode
-// choice to the shares of the modes. Prints both, to be copied into src/lib/mobility/profiles.ts.
+// choice to the shares of the trips by main mode, of everyone in the city. Prints both, to be copied into src/lib/mobility/profiles.ts.
 import { NETWORKS } from "../src/lib/network";
 import { CITIES } from "../src/lib/network/types";
 import { createGenerator, generatePopulation } from "../src/lib/mobility/population";
+import { tripShares } from "../src/lib/fidelity/measures";
 import { PROFILES, type Choice } from "../src/lib/mobility/profiles";
 
 for (const city of CITIES) {
@@ -20,7 +21,8 @@ for (const city of CITIES) {
       work = profile.workShares.map((q) => places.filter((p) => q.zones.includes(p)).length / places.length);
       profile.workShares.forEach((q, i) => q.zones.forEach((key) => { profile.jobs![key]! *= (q.percent / 100 / work[i]!) ** 0.8; }));
     }
-    shares = Object.fromEntries(choices.map((c) => [c, agents.filter((a) => (a.mode === "EV" ? "CAR" : a.mode) === c).length / agents.length]));
+    const split = tripShares(agents, choices);
+    shares = Object.fromEntries(choices.map((c, i) => [c, split[i]!]));
     for (const c of choices) profile.constants[c]! += 0.8 * Math.log(profile.target[c]! / Math.max(1e-4, shares[c]!));
     const base = profile.constants.TRANSIT!;
     for (const c of choices) profile.constants[c]! -= base;

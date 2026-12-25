@@ -5,7 +5,8 @@ import { KWH_PER_KM, linkEnergy } from "@/lib/mobility/energy";
 import { Router } from "@/lib/mobility/graph";
 import { createGenerator, explorationProbability, generatePopulation, nextPlace, synthesize } from "@/lib/mobility/population";
 import { Playback } from "@/lib/mobility/position";
-import { PROFILES } from "@/lib/mobility/profiles";
+import { tripShares } from "@/lib/fidelity/measures";
+import { PROFILES, type Choice } from "@/lib/mobility/profiles";
 import { radiusOfGyration, summarize } from "@/lib/mobility/summary";
 import { seeded } from "@/lib/mobility/random";
 import { clock, type PopulationParams } from "@/lib/mobility/types";
@@ -103,10 +104,10 @@ describe.each(CITIES)("the sample population of %s", (city) => {
   });
 
   it("reaches the mode shares it is calibrated to", () => {
-    for (const [choice, target] of Object.entries(PROFILES[city].target)) {
-      const share = agents.filter((a) => (a.mode === "EV" ? "CAR" : a.mode) === choice).length / agents.length;
-      expect(Math.abs(share - target), choice).toBeLessThan(0.045);
-    }
+    const choices = Object.keys(PROFILES[city].target) as Choice[];
+    const shares = tripShares(agents, choices);
+    choices.forEach((c, i) => expect(Math.abs(shares[i]! - PROFILES[city].target[c]!), c).toBeLessThan(0.045));
+    expect(choices.reduce((s, c) => s + PROFILES[city].target[c]!, 0)).toBeCloseTo(1, 9);
     const drivers = agents.filter((a) => a.mode === "EV" || a.mode === "CAR");
     expect(Math.abs(drivers.filter((a) => a.mode === "EV").length / drivers.length - used.evShare)).toBeLessThan(0.08);
   });

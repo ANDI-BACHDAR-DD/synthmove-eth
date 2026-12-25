@@ -11,7 +11,7 @@ export function toLatex(audit: Audit, city: string, population: string): string 
   const heading = (text: string) => rows.push(`\\multicolumn{4}{l}{\\emph{${text}}} \\\\`);
   if (audit.published) {
     heading("Against published statistics");
-    for (const d of audit.published.distributions) row(escape(d.name), number(d.jsd, 3), number(d.wasserstein, 2), d.fitted ? "fitted" : d.passes ? "pass" : "fail");
+    for (const d of audit.published.distributions) row(escape(d.name), number(d.jsd, 3), number(d.wasserstein, 2), d.use !== "test" ? (d.use === "fitted" ? "fitted" : "other scope") : d.passes ? "pass" : "fail");
     for (const a of audit.published.averages) row(`${escape(a.name)}: ${number(a.model, a.digits)} vs.\\ ${number(a.published, a.digits)}${a.unit && `~${a.unit}`}`, "--", "--", a.passes ? "pass" : "fail");
     rows.push("\\midrule");
   }

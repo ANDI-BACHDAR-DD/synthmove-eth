@@ -1,6 +1,7 @@
 import { haversine, type LngLat } from "../geo";
 import type { Router } from "../mobility/graph";
 import { radiusOfGyration } from "../mobility/summary";
+import type { Choice } from "../mobility/profiles";
 import type { Agent, Stop, Trip } from "../mobility/types";
 
 const point = (s: Stop): LngLat => [s[0], s[1]];
@@ -16,6 +17,15 @@ export function travelledKm({ trip: { links }, from, to }: Leg, router: Router):
   const node = (key: string) => router.network.nodes[router.indexOf(key)]!.at;
   const doors = haversine(point(from), node(router.startOf(links[0]!))) + haversine(node(router.endOf(links.at(-1)!)), point(to));
   return (doors + links.reduce((s, l) => s + router.link(l).lengthM, 0)) / 1000;
+}
+
+/** The main mode of a trip. Whoever finds everything at the same node walks there, whatever they use for the rest of the day. */
+export const mainModeOf = ({ agent, trip }: Pick<Leg, "agent" | "trip">): Choice => (!trip.links.length ? "WALK" : agent.mode === "EV" ? "CAR" : agent.mode);
+
+/** Shares of the trips by main mode, for everyone in the city: residents, students and visitors. The unit and the scope of the published numbers. */
+export function tripShares(agents: readonly Agent[], choices: readonly Choice[]): number[] {
+  const modes = legsOf(agents).map(mainModeOf);
+  return choices.map((c) => modes.filter((m) => m === c).length / modes.length);
 }
 
 export const gyrations = (agents: readonly Agent[]) => agents.map((a) => radiusOfGyration(a.stops));

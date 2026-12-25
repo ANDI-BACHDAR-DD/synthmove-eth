@@ -50,18 +50,18 @@ function Published({ audit, city }: { audit: Audit; city: string }) {
     <Section title="Against published statistics" lead={<><p className="text-lg text-ink">Not validated.</p><p>No open travel survey of {city} with comparable numbers was found. The mode shares follow counts at four crossings, and the rest of this city is an assumption. What follows can show that two populations differ. It cannot show that either is right.</p></>}>{null}</Section>
   );
   const { distributions, averages } = published;
-  const tests = [...distributions.filter((d) => !d.fitted), ...averages];
+  const tests = [...distributions.filter((d) => d.use === "test"), ...averages];
   const passed = tests.filter((t) => t.passes).length;
   const names = { model: "The twin", other: "Published" };
   return (
     <Section title="Against published statistics" lead={<>
       <p className="text-lg text-ink">{passed === tests.length ? `All ${tests.length} independent checks pass.` : `${passed} of ${tests.length} independent checks ${passed === 1 ? "passes" : "pass"}.`}</p>
-      <p>Independent means that the number was not used to build the model. A distribution passes up to a Jensen-Shannon divergence of {LARGEST_JSD} bit, an average within {100 * LARGEST_GAP}%. Both limits were set before the first comparison. Visitors are left out, because the surveys ask residents.</p>
+      <p>Independent means that the number was not used to build the model. A distribution passes up to a Jensen-Shannon divergence of {LARGEST_JSD} bit, an average within {100 * LARGEST_GAP}%. Both limits were set before the first comparison. Visitors are left out where the numbers are about residents.</p>
     </>}>
       <div className="mt-6 mb-5"><Legend {...names} /></div>
       <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
         {distributions.map((d) => (
-          <Figure key={d.id} title={d.name} verdict={<Badge is={d.fitted ? "none" : d.passes ? "good" : "bad"}>{d.fitted ? "Fitted, not a test" : d.passes ? "Passes" : "Fails"}</Badge>}
+          <Figure key={d.id} title={d.name} verdict={<Badge is={d.use !== "test" ? "none" : d.passes ? "good" : "bad"}>{d.use === "fitted" ? "Fitted, not a test" : d.use === "context" ? "Other scope, not a test" : d.passes ? "Passes" : "Fails"}</Badge>}
             numbers={<span className="num">JSD {bits(d.jsd, 3)}{d.wasserstein !== null && `, W₁ ${formatNumber(d.wasserstein, 2)} km`}</span>} note={<>{d.note} Source: <Source of={d.source} />.</>}
             table={{ head: ["Class", names.model, names.other], rows: d.classes.map((c, i) => [c, share(d.model[i]!), share(d.published[i]!)]) }}>
             <ClassBars label={`${d.name}: ${d.classes.map((c, i) => `${c} ${share(d.model[i]!)} in the twin, ${share(d.published[i]!)} published`).join("; ")}`} classes={d.classes} model={d.model} other={d.published} names={names} />

@@ -6,7 +6,7 @@ A digital twin with people who do not exist. It generates one day in the life of
 
 **Status: all four phases are in place.** The network, the population model, the animated 3D map, the generator, the fidelity and privacy audit, the anomaly radar, the link-cut simulator and the charger siting.
 
-**How far to trust it.** The model passes one of four independent checks against published statistics of Zurich. It has too few short car trips, too few people on trams and bicycles to work, and too few trips per person. Its experiments compare one synthetic day with another. They are not forecasts. See [Fidelity](#fidelity).
+**How far to trust it.** The model passes none of four independent checks against published statistics of Zurich, one of them by a hair. It has too few short car trips, too few people on trams and bicycles to work, too few trips per person, and a way to work that is 4 minutes too short. Its experiments compare one synthetic day with another. They are not forecasts. See [Fidelity](#fidelity).
 
 **Try this** on the live site, no sign-up needed:
 - Press "Open the live demo". Choose "Street" under the map, then press H to clear the panels. The day starts at 07:00, and at 60× it passes in 24 seconds.
@@ -62,7 +62,7 @@ and otherwise returns to a known place, in proportion to how often they were the
 
 $$E = 0.165\,d_{\text{km}} + \begin{cases} m g \Delta h / 0.9 & \Delta h > 0 \\ 0.6\, m g \Delta h & \Delta h < 0 \end{cases} \quad [\text{kWh}],\qquad m = 1900\ \text{kg}$$
 
-Drivers plug in below 35% at stops of more than 30 minutes where a charger is. Those with a charger at home plug in there below a level of their own, between 35 and 70%. Every car lives its day 40 to 100 times before the day that is kept, so that nobody charges every night. Over many draws a city charges 82 to 83% of what it drives. The rest is charged by people who pass no charger on their usual day.
+Drivers plug in below 35% at stops of more than 30 minutes where a charger is. Those with a charger at home plug in there below a level of their own, between 35 and 70%. Every car lives its day 40 to 100 times before the day that is kept, so that nobody charges every night. Over many draws a city charges about 83% of what it drives. The rest is charged by people who pass no charger on their usual day.
 
 **Anomalies.** Two of each kind per city, really present in the data and described by numbers calculated from it: positions that jump faster than 140 km/h, at least 15 people slowed by more than 60% on one link, and drives of more than 2.5 times the shortest path.
 
@@ -72,16 +72,27 @@ Everything is drawn from seeds. The same parameters give the same people, minute
 
 **Against published statistics.** A distribution passes up to a Jensen-Shannon divergence of 0.05 bit, an average within 15%. Both limits were set before the first comparison. Only residents are compared.
 
-| Zurich | The twin | Published | Result |
-|---|---|---|---|
-| Car trips up to 5 km: under 1, 1 to 3, 3 to 5 km | 1, 34, 65% | 12, 57, 31% ([Städtevergleich 2021](https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2023/staedtevergleich-mobilitaet-2021/staedtevergleich-mobilitaet-2021.pdf), table 4) | JSD 0.106, fails |
-| To work by tram and bus, bicycle, on foot, other | 19, 7, 27, 47% | 50, 20, 12, 18% ([Statistik Stadt Zürich, 2020](https://www.stadt-zuerich.ch/artikel/de/statistik-und-daten/wandel-der-pendlermobilitaet-mehr-zupendelnde-mehr-oev.html)) | JSD 0.144, fails |
-| Way to work, mean | 25.1 min | 29 min (same) | passes |
-| Trips per person who goes out | 2.63 | 3.24 (2.69 per resident, 83% go out) | fails |
-| Residents who work in Kreis 1, Enge, Altstetten, Escher Wyss, elsewhere | 16, 6, 7, 6, 64% | 15, 7, 7, 7, 64% (same) | JSD 0.000, fitted, so no evidence |
-| Main mode of all trips | | | JSD 0.002, fitted, so no evidence |
+| Zurich | The twin | Published | Source | Result |
+|---|---|---|---|---|
+| Car trips of residents up to 5 km: under 1, 1 to 3, 3 to 5 km | 1, 34, 65% | 12, 57, 31% | [A], table 4, p. 17 | JSD 0.102, fails |
+| Residents to work by tram and bus, bicycle, on foot, other | 17, 8, 26, 48% | 50, 20, 12, 18% | [B] | JSD 0.150, fails |
+| Way of residents to work, mean | 24.6 min | 29 min | [B] | 15.1% off, fails narrowly |
+| Trips per resident who goes out | 2.63 | 3.23 | [A], figure 17, p. 15, and [C], G3.1.1, p. 17 | 18% off, fails |
+| Where residents work: Kreis 1, Enge, Altstetten, Escher Wyss, elsewhere | 16, 6, 7, 6, 64% | 15, 7, 7, 7, 64% | [B] | JSD 0.000, fitted, so no evidence |
+| Trips in the city, whoever makes them, by car, public transport, bicycle, on foot | 31, 33, 8, 28% | 28, 33, 9, 29% | [A], figure 21, p. 19 | JSD 0.001, fitted, so no evidence |
+| Trips of residents, by car, public transport, bicycle, on foot | 36, 29, 8, 28% | 25, 25, 11, 38% | [A], figure 20, p. 18 | JSD 0.015, other scope, not a test |
 
-**What was changed after the first comparison.** At first all five independent checks failed, among them the workplaces: 51% were in Kreis 1, where 15% are. The workplaces were then fitted to the published shares, which took that check out of the test. The way to work passes since. The two distributions that still fail got slightly worse (0.075 to 0.106 and 0.131 to 0.144), and nothing was tuned to hide it. The likely cause is the network: with main links only, there are few short trips within a neighbourhood. For **Yogyakarta** no open survey with comparable numbers was found. That city is not validated.
+- **[A]** Städtekonferenz Mobilität (2023): [Städtevergleich Mobilität 2021](https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2023/staedtevergleich-mobilitaet-2021/staedtevergleich-mobilitaet-2021.pdf).
+- **[B]** City of Zurich: [Wandel der Pendlermobilität](https://www.stadt-zuerich.ch/artikel/de/statistik-und-daten/wandel-der-pendlermobilitaet-mehr-zupendelnde-mehr-oev.html), from the structural survey 2020 of the Federal Statistical Office.
+- **[C]** Federal Statistical Office and Federal Office for Spatial Development (2023): [Mobilitätsverhalten der Bevölkerung. Ergebnisse des Mikrozensus Mobilität und Verkehr 2021](https://www.are.admin.ch/dam/de/sd-web/tyvYsyXwxXbT/mzmv-hauptbericht2021.pdf). ISBN 978-3-303-11271-7, number 840-2100.
+
+**What is worked out here, and not printed there.** Car trips: 5, 24 and 13% of all car trips, scaled to 100% without the 59% above 5 km. Trips: 2.69 per resident, divided by the 83.4% of the Swiss population who leave home on a day. Main modes: 1% by other means is left out. To work: "other" is what the three named modes leave. The report of [C] has no numbers for the city itself, only for the canton and the agglomeration.
+
+**Two scopes of the main mode.** The city publishes two. One counts trips that start or end in the city, whoever makes them, commuters from outside included. The other counts trips of residents, anywhere in Switzerland. The twin holds everyone who is in the city and nothing outside it, so it is fitted to the first, trip by trip. An earlier version fitted the share of people instead of trips, and compared it with residents only.
+
+**2021 was a year of the pandemic.** [The city itself advises](https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2023/06/230605a.html) against reading long-term trends from these data. Public transport had 41% of the trips in the city in 2015 and 33% in 2021 ([A], figure 21).
+
+**What was changed after the first comparison.** At first all five independent checks failed, among them the workplaces: 51% were in Kreis 1, where 15% are. The workplaces were then fitted to the published shares, which took that check out of the test. Later the main modes were fitted to trips instead of people. In between, the way to work passed at 25.1 minutes. It now misses the limit of 15% by 0.1 points. Neither the limit nor the model was moved to win it back. The likely cause of the other failures is the network: with main links only, there are few short trips within a neighbourhood. For **Yogyakarta** no open survey with comparable numbers was found. That city is not validated.
 
 **Against the reference population.** For any other population the lab compares radius of gyration, jump length and origin-destination matrix with the built-in one, by Jensen-Shannon divergence and Wasserstein-1 distance. Two draws of the same city differ too, so a permutation test gives the bound: the people of both populations are shuffled between them 999 times, with a Bonferroni correction for five numbers. Over 300 independent pairs it raised a false alarm in 4 (1.3%, nominal 1%). The Zurich reference happens to be an unusual draw (mean radius 2.2 standard deviations below 300 others), so 5 of 60 new draws differ from it, and the lab says so. Its seed was not changed. Vuong's test compares a power law with an exponential for jumps above 1 km. The exponential wins clearly: this is not a Lévy flight, and one city is too small to show one.
 
@@ -107,10 +118,10 @@ The sample is 1,500 people, so volumes are scaled until the busiest road of the 
 
 | Cut | Used it | Another way | Another mode | Cannot get there | Extra time of those who take another way | Lost by everyone |
 |---|---|---|---|---|---|---|
-| Quaibrücke, Zurich | 283 | 261 | 22 | 0 | 13.7 min a day | 65 h |
-| Limmat crossing at Wipkingen, Zurich | 488 | 410 | 78 | 0 | 11.6 min a day | 124 h |
+| Quaibrücke, Zurich | 287 | 266 | 21 | 0 | 13.6 min a day | 65 h |
+| Limmat crossing at Wipkingen, Zurich | 491 | 414 | 77 | 0 | 11.3 min a day | 122 h |
 | Uetliberg line, Zurich | 141 | 0 | 0 | 141 | | |
-| Gondolayu Bridge, Yogyakarta | 591 | 550 | 41 | 0 | 8.3 min a day | 93 h |
+| Gondolayu Bridge, Yogyakarta | 593 | 553 | 40 | 0 | 8.2 min a day | 93 h |
 
 Every link of both cities is cut once in the tests, and nobody ever gains time. What the model leaves out: people do not leave earlier, stay at home or choose another place, and trams do not get full. So read the numbers as a comparison between links, more than as the delay of a real closure.
 
@@ -124,9 +135,9 @@ The greedy choice covers at least $1 - 1/e = 63\%$ of what the best one could. O
 
 | Within 600 m | Low batteries that find a charger | Days below 20% | Peak per 1,000 electric cars |
 |---|---|---|---|
-| Zurich, today | 33% | 2.5% | 386 kW |
-| Zurich, 4 more | 65% | 0.8% | 508 kW |
-| Zurich, 10 more | 98% | 0.0% | 600 kW |
+| Zurich, today | 32% | 2.6% | 387 kW |
+| Zurich, 4 more | 63% | 0.9% | 511 kW |
+| Zurich, 10 more | 98% | 0.0% | 648 kW |
 | Yogyakarta, today | 37% | 3.0% | 926 kW |
 | Yogyakarta, 4 more | 91% | 0.2% | 1,589 kW |
 
@@ -148,11 +159,11 @@ The greedy choice covers at least $1 - 1/e = 63\%$ of what the best one could. O
 |---|---|---|
 | Nodes, links, kilometres of network | 26, 47, 90 | 26, 38, 91 |
 | People, trips | 1,500, 4,241 | 1,500, 4,407 |
-| Largest mode by trips | Rail and transit, 35% | Motorbike, 64% |
-| Way to work or study, mean | 24.6 min | 18.0 min |
+| Largest mode by trips | Rail and transit, 33% | Motorbike, 65% |
+| Way to work or study, mean | 24.2 min | 18.0 min |
 | Radius of gyration over stops, mean | 1.59 km | 2.71 km |
-| Electric cars | 188 | 66 |
-| Energy driven, charged | 393, 524 kWh | 240, 155 kWh |
+| Electric cars | 207 | 66 |
+| Energy driven, charged | 434, 524 kWh | 240, 155 kWh |
 
 On a single day a city can charge more or less than it drives. These describe the simulation. They are not findings about either city.
 
@@ -160,7 +171,7 @@ On a single day a city can charge more or less than it drives. These describe th
 
 - **The network holds the main links, not every street.** Capacities and free speeds are planning-level assumptions by type of link.
 - **Zone weights and charging power are invented.** The chargers are not an inventory of real stations.
-- **Mode shares.** Zurich: car 28.5%, public transport 33%, bicycle 9%, on foot 29.5% (City of Zurich, Swiss microcensus 2021). Yogyakarta: from persons counted at four crossings ([Risdiyanto et al., 2021](https://e-journal.janabadra.ac.id/index.php/TS/article/download/1365/926)), with 12% on foot and more buses and bicycles assumed.
+- **Mode shares.** Shares of trips, not of people. Zurich: car 28%, public transport 33%, bicycle 9%, on foot 29% of all trips that start or end in the city (see [Fidelity](#fidelity)). Yogyakarta: from persons counted at four crossings ([Risdiyanto et al., 2021](https://e-journal.janabadra.ac.id/index.php/TS/article/download/1365/926)), with 12% on foot and more buses and bicycles assumed.
 - **Congestion** uses a volume scale that makes the busiest road run at capacity in the peak hour.
 - **CO₂ counts driving only.** Cars and motorbikes per vehicle: 138 g/km in Zurich (new cars, 2019), 246 and 86 g/km in Yogyakarta (WRI Indonesia, 2020). Electricity: 110 g/kWh in Switzerland, 870 g/kWh on the Java-Madura-Bali grid. The two cities use different sources, so compare them with care.
 - **No real trajectories are used.** What can be compared with the real city is limited to published shares and averages.
@@ -192,7 +203,7 @@ The server connects as `synthmove_app` and switches to `synthmove_member` for ea
 | Fidelity against empirical trajectories | Against published statistics, for Zurich only | No open trajectories of either city were used |
 | `is_severed` set by a click | Read-only for members | One visitor must not cut the bridge for everyone. Cuts live in the browser of whoever makes them |
 | Whole-city electricity as a duck curve | The load of electric cars alone, per 1,000 cars | No open hourly load of the two cities was used, and the sample is 1,500 people |
-| Charging "dwell over 30 min and SoC below 35%" on one day | The same rule over 60 days | One day of 66 to 188 cars has too few sessions for a map or a curve |
+| Charging "dwell over 30 min and SoC below 35%" on one day | The same rule over 60 days | One day of 66 to 207 cars has too few sessions for a map or a curve |
 
 ## Run it yourself
 
