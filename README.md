@@ -1,0 +1,121 @@
+# SynthMove-ETH
+
+A digital twin with people who do not exist. It generates one day in the life of 1,500 synthetic residents and visitors of Zurich, and of 1,500 in Yogyakarta, on a real multimodal network: rail, trams and buses, cars, motorbikes, bicycles and feet. The aim is to test infrastructure without following anyone.
+
+**Status: phase 1 of 4.** The network, the population model, the database and the command view are in place. Next come the animated 3D map with an interactive generator (phase 2), the fidelity and privacy audit with an anomaly detector (phase 3), and closing links and siting chargers (phase 4).
+
+An independent project. It is not affiliated with or endorsed by ETH Zurich or Universitas Gadjah Mada.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  O[OpenStreetMap geometry<br/>16 routed chains, 8 rail and bike lines] --> N[Network as a graph<br/>nodes, links, zones]
+  H[Heights: EU-DEM, SRTM] --> N
+  N --> R[Router<br/>open links only]
+  R --> E[Topology-coupled EPR<br/>homes, anchors, outings]
+  E --> M[Mode choice<br/>calibrated logit]
+  M --> T[Trips as lists of links<br/>with times]
+  T --> A[Six injected anomalies]
+  A --> B[Batteries and charging]
+  B -->|seeder| P[(PostgreSQL + PostGIS<br/>row-level security)]
+  P --> C[Command view]
+```
+
+## The model
+
+**Exploration and preferential return**, after [Song et al. (2010)](https://doi.org/10.1038/nphys1760). Someone who knows $S$ places goes somewhere new with probability
+
+$$P_{\text{new}} = \rho\, S^{-\gamma}$$
+
+and otherwise returns to a known place, in proportion to how often they were there. Everyone lives through 14 days before the day that is kept. A test checks the growth this implies, $S(n) \sim n^{1/(1+\gamma)}$.
+
+**Coupled to the topology.** A new place $j$ is drawn from $i$ with weight $w_j\, e^{-t_{ij}/\tau}$, where $t_{ij}$ is the travel time by the faster of car and public transport over the links that are open. Closing a link changes $t_{ij}$, and with it workplaces, outings, modes and routes. What cannot be reached is not chosen.
+
+**One main mode per day**, by a multinomial logit on the mean minutes per trip, $V_m = c_m - 0.07\,\bar t_m$. The constants $c_m$ are fitted to target shares with `npm run calibrate`.
+
+**Batteries.** A link of length $d$ that climbs $\Delta h$ costs
+
+$$E = 0.165\,d_{\text{km}} + \begin{cases} m g \Delta h / 0.9 & \Delta h > 0 \\ 0.6\, m g \Delta h & \Delta h < 0 \end{cases} \quad [\text{kWh}],\qquad m = 1900\ \text{kg}$$
+
+Drivers plug in below 35% at stops of more than 30 minutes where a charger is, and at home if they have one.
+
+**Anomalies.** Two of each kind per city, really present in the data and described by numbers calculated from it: positions that jump faster than 140 km/h, at least 15 people slowed by more than 60% on one link, and drives of more than 2.5 times the shortest path.
+
+Everything is drawn from seeds. The same parameters give the same people, minute by minute.
+
+## The samples
+
+| | Zurich | Yogyakarta |
+|---|---|---|
+| Nodes, links, kilometres of network | 26, 47, 90 | 26, 38, 91 |
+| People, trips | 1,500, 4,241 | 1,500, 4,407 |
+| Largest mode by trips | Rail and transit, 36% | Motorbike, 64% |
+| Way to work or study, mean | 23.4 min | 18.0 min |
+| Radius of gyration over stops, mean | 1.52 km | 2.71 km |
+| Electric cars | 169 | 66 |
+
+These describe the simulation. They are not findings about either city.
+
+## What is assumed
+
+- **The network holds the main links, not every street.** Capacities and free speeds are planning-level assumptions by type of link.
+- **Zone weights and charging power are invented.** The chargers are not an inventory of real stations.
+- **Mode shares.** Zurich: car 28.5%, public transport 33%, bicycle 9%, on foot 29.5% (City of Zurich, Swiss microcensus 2021). Yogyakarta: from persons counted at four crossings ([Risdiyanto et al., 2021](https://e-journal.janabadra.ac.id/index.php/TS/article/download/1365/926)), with 12% on foot and more buses and bicycles assumed.
+- **CO₂ counts driving only.** Cars and motorbikes per vehicle: 138 g/km in Zurich (new cars, 2019), 246 and 86 g/km in Yogyakarta (WRI Indonesia, 2020). Electricity: 110 g/kWh in Switzerland, 870 g/kWh on the Java-Madura-Bali grid. The two cities use different sources, so compare them with care.
+- **No real trajectories are used.** The fidelity audit of phase 3 needs a reference to compare with, and that has to be chosen openly.
+
+## The database
+
+| Table | What it holds |
+|---|---|
+| `cities`, `network_links`, `activity_zones` | The twin itself. Everyone signed in reads it, only the seeder writes it |
+| `simulation_runs` | Parameters, seed, summary and the whole population as JSON |
+| `trajectory_anomalies` | What was injected or found, with a point |
+
+A trajectory is a list of links with times, not of coordinates. That keeps 1,500 days at about 0.6 MB, and lets a path be routed again when a link closes.
+
+The server connects as `synthmove_app` and switches to `synthmove_member` for each signed-in person. Row-level security filters every query. Visitors of the demo share one account, and the same policies keep them out of each other's work.
+
+## Different from the spec
+
+| Spec | Here | Why |
+|---|---|---|
+| Tables in `public` | A schema of their own, `synthmove` | The Supabase project is shared with other apps |
+| `SUPABASE_SERVICE_ROLE_KEY` | Not used | That key skips row-level security, for every app in the project |
+| Next.js 15 | Next.js 16 | The current stable version, within "15+" |
+| Carto Dark Matter | An obsidian style on [OpenFreeMap](https://openfreemap.org) tiles | No key, no limits on use |
+| 1,200 agents per city | 1,500 | The later request |
+| Rail, e-bike, EV, walk | Combustion cars as well, motorbikes in Yogyakarta | An EV share needs cars that are not electric |
+| `is_severed` set by a click | Read-only for members | One visitor must not cut the bridge for everyone. Experiments will belong to their run |
+
+## Run it yourself
+
+You need Node.js 22, PostgreSQL 16 or later with PostGIS for the tests, and a Supabase project for the app.
+
+```bash
+npm install
+cp .env.example .env.local    # then fill it in
+npm run dev
+npm test                      # against a throwaway database built from the real migrations
+npm run network               # rebuild the graph from data/ and the definitions
+```
+
+1. Run the files in `supabase/migrations` in order.
+2. Give the app's role a password: `alter role synthmove_app password '…'`, and put it in `DATABASE_URL`.
+3. For the demo button, run `supabase/demo.sql` with a bcrypt hash of a password, and set that password as `DEMO_PASSWORD`. The first demo login fills both cities.
+
+| Variable | Needed | What for |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Sign-in |
+| `DATABASE_URL` | yes | The `synthmove_app` role, through the transaction pooler |
+| `DEMO_PASSWORD` | for the demo | The shared demo account |
+| `APP_URL`, `NEXT_PUBLIC_GOOGLE_LOGIN` | no | A domain of your own, Google sign-in |
+
+## Data and credits
+
+Streets, rails and bridges: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, through [routing.openstreetmap.de](https://routing.openstreetmap.de), [BRouter](https://brouter.de) and [Transitous](https://transitous.org). Heights: EU-DEM (Copernicus) and SRTM (NASA), through [Open Topo Data](https://www.opentopodata.org).
+
+## Author
+
+[Andi Bachdar DD](https://andi-bachdar-dd.vercel.app). [ChronoMove](https://github.com/ANDI-BACHDAR-DD/chronomove-mie) is the sister project: it restores and protects single trajectories, this one makes whole populations.

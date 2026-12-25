@@ -1,0 +1,1317 @@
+{
+ "note": "Answers of public routing services on OpenStreetMap data, copied as they came on 2026-12-25 (OpenStreetMap contributors, ODbL 1.0). waypoints are the places the service snapped to, legs the lengths in metres it reported between them. Points of the brouter.de answers are thinned.",
+ "routes": [
+  {
+   "id": "zrh-car-west-lake",
+   "service": "routing.openstreetmap.de",
+   "profile": "car",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.498299,
+     47.402531
+    ],
+    [
+     8.527735,
+     47.394488
+    ],
+    [
+     8.522687,
+     47.39085
+    ],
+    [
+     8.518089,
+     47.385513
+    ],
+    [
+     8.510619,
+     47.378052
+    ],
+    [
+     8.523297,
+     47.371231
+    ],
+    [
+     8.531151,
+     47.364078
+    ],
+    [
+     8.540469,
+     47.366381
+    ],
+    [
+     8.545515,
+     47.366583
+    ],
+    [
+     8.553482,
+     47.356494
+    ]
+   ],
+   "legs": [
+    3082.1,
+    2560.1,
+    2233.8,
+    2018.9,
+    1876.4,
+    1342.2,
+    1089.3,
+    427.3,
+    2215.2
+   ],
+   "polyline": "yhi`Hkyzr@dAjFtCoW`Yqz@zDcz@lFyZpE_Hy@uCgBvDsDkDpBkIpChBdAr@E~IaDbE~@sCtJ`GPfErBgBdFxHxVnQrFqL`AfCqAvJqBl@sYyXqUcPk@qAtAmBOrFiCx@fAwBtJ`GPfErBgBdFxHp\\`Xv@gBrCz@y@r@yAoBrA_MmByB{BhFtBkEbBpAsBdQrn@|l@f@tC`AiCxLe_@hC_QxGyDtSi_@jEvEkF|GcBaH[lAgB`DxM}TnAuLzLoR~DsDvIrEyNeKrBsAwIkb@pGaGuByTlAwHaAs@yIfK~e@wT_D_N|e@sa@~A~I"
+  },
+  {
+   "id": "zrh-foot-limmat-north",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.5228,
+     47.390797
+    ],
+    [
+     8.531887,
+     47.38461
+    ],
+    [
+     8.540583,
+     47.378186
+    ],
+    [
+     8.543607,
+     47.376716
+    ],
+    [
+     8.548068,
+     47.376596
+    ],
+    [
+     8.548995,
+     47.396003
+    ],
+    [
+     8.541974,
+     47.397726
+    ],
+    [
+     8.543954,
+     47.411474
+    ]
+   ],
+   "legs": [
+    1042.1,
+    1086.7,
+    387.7,
+    634.7,
+    2385.9,
+    775.8,
+    1823.5
+   ],
+   "polyline": "o_g`Hor_s@~IwM|J}SnLwPNyAv@QzY{c@vB|@hBwFZVvBgLp@Zq@[h@mBhEe@j@qIv@{AC{EnI{EeCyOmDtAw@eAcF`Bqm@uA}B|@Uo@sClC{`@}HuFfIaEnA_EwBq@{ANmB{@s@~@~@S`BpA|AHbGgBzB_BlNq@H{A|GkCWkBIOv@{Cy@oWwR{TcKoDH}FbCy@tCiLrGs@|BQy@"
+  },
+  {
+   "id": "zrh-foot-centre",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.538875,
+     47.36974
+    ],
+    [
+     8.540469,
+     47.366381
+    ],
+    [
+     8.545311,
+     47.36683
+    ],
+    [
+     8.543607,
+     47.376716
+    ],
+    [
+     8.539809,
+     47.39162
+    ],
+    [
+     8.541974,
+     47.397726
+    ],
+    [
+     8.533478,
+     47.398396
+    ],
+    [
+     8.527683,
+     47.394506
+    ]
+   ],
+   "legs": [
+    435.0,
+    399.8,
+    1218.2,
+    1825.3,
+    822.6,
+    866.5,
+    773.5
+   ],
+   "polyline": "{{b`H_wbs@WaAvT{F\\iAgCsRNiGSzBgAt@_VvGiN`@{RkFWrA{@\\]oCwL?i[bEyUfMoRfHmBgDoA|AiCnCoGs@[|@iSiJJiAqCuCpCtCU~A{G`GhCtXC|Ds@BJvCcAX\\IX~ElCFnBpL|Ez@D|AbClB]lChC`B"
+  },
+  {
+   "id": "zrh-foot-west",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.488876,
+     47.391389
+    ],
+    [
+     8.510599,
+     47.378004
+    ],
+    [
+     8.52929,
+     47.373522
+    ],
+    [
+     8.540583,
+     47.378186
+    ],
+    [
+     8.538875,
+     47.36974
+    ],
+    [
+     8.52929,
+     47.373522
+    ],
+    [
+     8.523496,
+     47.371403
+    ],
+    [
+     8.495394,
+     47.367821
+    ]
+   ],
+   "legs": [
+    2513.9,
+    1644.9,
+    1296.0,
+    1179.6,
+    931.6,
+    660.9,
+    2308.7
+   ],
+   "polyline": "ecg`Ho~xr@|@_EtAJ`CsI`J~B\\s@jF`AjHmVv@KxD_PlP{b@jAm@\\cExM_`@jAy@V{ClNid@nFm^^uTlD}NeAwLXhB_@mGj@wDoNoKyLoQrB}MiFgCz@aFp@Zq@[XuAjAq@xCrBa@jD`TfJfIKjNeEV`AVhAkBzDiN~SoDlTEhH?oBvAnLfE|G`CfJD~Df@FrFlRaCzODfClKtgB|Cd]"
+  },
+  {
+   "id": "zrh-foot-east",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.548068,
+     47.376596
+    ],
+    [
+     8.566246,
+     47.363999
+    ],
+    [
+     8.554091,
+     47.364693
+    ],
+    [
+     8.545311,
+     47.36683
+    ]
+   ],
+   "legs": [
+    2263.7,
+    1192.4,
+    804.0
+   ],
+   "polyline": "wfd`Hmpds@Vi@Iy@hCaAQkDpAJfBcI^[GsAh@EPgBvLkLzFkDbDyCbBmChAs@pCcGhAcFZNl@qCjG_GzBoDtGaVjC}BJ|@]b@\\c@K}@kC|ByF`ThCnMnArJjCxKMVZXiCpLuChJoAxNUKmBfJzAlE{DjFf@x@If@"
+  },
+  {
+   "id": "zrh-car-north-west",
+   "service": "routing.openstreetmap.de",
+   "profile": "car",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.518089,
+     47.385513
+    ],
+    [
+     8.488768,
+     47.391346
+    ],
+    [
+     8.498299,
+     47.402531
+    ],
+    [
+     8.533427,
+     47.398388
+    ],
+    [
+     8.544258,
+     47.411287
+    ]
+   ],
+   "legs": [
+    3668.0,
+    3956.3,
+    3374.1,
+    2673.4
+   ],
+   "polyline": "m~e`Hau~r@yAoBrA_MmByB{BhFtBkEbBpAsBdQvQhQtAdEeAj@{E|O}f@teCsAMgBnIf@uC~@yDtKnCtC}KwfA_ZeOfo@yBrEqCvBnAcUvEw`@XcZu@QcDhGxBu@@tDbAt@XmLrLq_@}A}BdBmFg@oAhF_K`@sVyDu[a@sLzDwVViPtDoUm@cPfA}Dg@gEcAe@sBbALdBdAKbBu@WsKkE}g@aY}^wEsJoSuHwFhAiB|AaKlRZnEcBxA`AxE"
+  },
+  {
+   "id": "zrh-foot-hardbruecke",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     8.533478,
+     47.398396
+    ],
+    [
+     8.543954,
+     47.411474
+    ],
+    [
+     8.527683,
+     47.394506
+    ],
+    [
+     8.5228,
+     47.390797
+    ],
+    [
+     8.518633,
+     47.38546
+    ],
+    [
+     8.510599,
+     47.378004
+    ],
+    [
+     8.523496,
+     47.371403
+    ],
+    [
+     8.518633,
+     47.38546
+    ],
+    [
+     8.488876,
+     47.391389
+    ]
+   ],
+   "legs": [
+    1782.0,
+    2523.9,
+    718.3,
+    750.2,
+    1185.1,
+    1312.2,
+    2198.1,
+    2812.4
+   ],
+   "polyline": "_oh`Hguas@cGAgSaQi`@kO_S}]rMj[l_@hPl`@zZjFe@nBpL|Ez@hCjE]lChC`BxDnGb@hHfOtK`[zYhDYyBtAlq@nn@`Oyg@rUe^pAsG}M|ViHzDaBtK}Wf@]hB}M~B_@sB}E`@sNkNxBuAgCvBzSdW_HjSag@~bCuAK}@~D"
+  },
+  {
+   "id": "jog-foot-solo",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.367178,
+     -7.782828
+    ],
+    [
+     110.374481,
+     -7.783199
+    ],
+    [
+     110.382953,
+     -7.783269
+    ],
+    [
+     110.388532,
+     -7.783003
+    ],
+    [
+     110.410254,
+     -7.78349
+    ],
+    [
+     110.431608,
+     -7.785263
+    ]
+   ],
+   "legs": [
+    840.0,
+    1167.2,
+    651.5,
+    2482.6,
+    3573.7
+   ],
+   "polyline": "taon@{as`ThAsl@k@Cg@i\\nAyZPhCu@{a@d@cgCz@J{@KAmDcAc@oN{Ap@iFvAR`@}BtARf@cD|Gx@^g`AxDFvA~CJ}DqAgF`AmGeGyEF_MzA?NwBzCXrA_D"
+  },
+  {
+   "id": "jog-foot-kaliurang",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.423997,
+     -7.66804
+    ],
+    [
+     110.413521,
+     -7.686752
+    ],
+    [
+     110.383544,
+     -7.755983
+    ],
+    [
+     110.381006,
+     -7.761979
+    ],
+    [
+     110.37773,
+     -7.775454
+    ],
+    [
+     110.374481,
+     -7.783199
+    ],
+    [
+     110.37552,
+     -7.790374
+    ],
+    [
+     110.3662,
+     -7.790104
+    ],
+    [
+     110.367178,
+     -7.782828
+    ],
+    [
+     110.368488,
+     -7.750612
+    ]
+   ],
+   "legs": [
+    3120.3,
+    10364.8,
+    1012.6,
+    2074.8,
+    1358.2,
+    1930.7,
+    1783.7,
+    854.1,
+    5007.2
+   ],
+   "polyline": "ftxm@_e~`Trv@hDLtWrKSbD~OzWnBo@hGvRhFkFtYjv@tZh^lC|NhNpcA`MlC|Lt}BxYChPlZpAx@xNnX~LtaAzSlOcKnd@xNzAaIdj@lK~@uEbc@xWkGlDxw@zM|O]nKaWrYpBaKWXtNMeIdD|[iEpTbHbHgHxGml@cE{u@Rwm@sKwOrF}s@yDog@uScCdQpMnC"
+  },
+  {
+   "id": "jog-foot-condongcatur",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.361212,
+     -7.74733
+    ],
+    [
+     110.368488,
+     -7.750612
+    ],
+    [
+     110.383544,
+     -7.755983
+    ],
+    [
+     110.395744,
+     -7.756716
+    ],
+    [
+     110.387308,
+     -7.773066
+    ],
+    [
+     110.388532,
+     -7.783003
+    ]
+   ],
+   "legs": [
+    5542.4,
+    2605.0,
+    1874.3,
+    2328.9,
+    1413.5
+   ],
+   "polyline": "xchn@q|q`TqBOSnBdCv@aCzKkSyChAwJ}QeCqAyAuJeAH_AmX}@~CiYmEo@d@}BvF`CrD}I`BsLdY|RxE{MdPnDhAnBdIxBPoAhT`DDs@Er@kMcEdByFm@i@nBy@_A}BZiBxJtC`FiYW{MdEsPbKiO~CvAb@eCl@Nm@Oc@dCuCaBdCoFgHaB|EqP[wAdMgn@iBf@xAi@dFp@tPdHzLvBcBtLbj@hOlBjBhP`CC`AfAmLbu@nHEcCzDL"
+  },
+  {
+   "id": "jog-foot-malioboro",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.3662,
+     -7.790104
+    ],
+    [
+     110.364803,
+     -7.801383
+    ],
+    [
+     110.350958,
+     -7.801163
+    ],
+    [
+     110.363527,
+     -7.789632
+    ],
+    [
+     110.367178,
+     -7.782828
+    ]
+   ],
+   "legs": [
+    1281.9,
+    1599.3,
+    2600.7,
+    1136.5
+   ],
+   "polyline": "bopn@w{r`TneAvGw@|Ob@Ji@lk@?rQ`@\\e@n@CtBX?Y?BuBi@q@cWoDh@_K_B_@Y{@wEu@wCz@mBkAiCR}@}Aq@\\^mJsCM@y@i@EJkBe@u@}BWP}HsBE@}Am@@L_CcAIRoAqBWgAiB^wDWAt@Ba@oO}g@{Ce@u@_@B"
+  },
+  {
+   "id": "jog-foot-south",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.364803,
+     -7.801383
+    ],
+    [
+     110.375995,
+     -7.801664
+    ],
+    [
+     110.389,
+     -7.802013
+    ],
+    [
+     110.392001,
+     -7.834005
+    ],
+    [
+     110.375995,
+     -7.801664
+    ],
+    [
+     110.37552,
+     -7.790374
+    ]
+   ],
+   "legs": [
+    1290.4,
+    1434.9,
+    4478.2,
+    5258.5,
+    1719.7
+   ],
+   "polyline": "rurn@_sr`TfAyYm@q@\\sh@dAgpAjQz@`AoIlHlAtd@xA^kC~Jh@m@wC~JXvAmH~Jd@\\sAvQzBlBeHtDt@lB}CfO|CpAyBlESvExCpH_EbRrCd@bFrBdAOlCyB~@HxLuKrAsBpC}D@H|CgEn@s@fIgDGoAjFoCMSvCmADeEjMiIfAR`AeBd@_TbCIp@_NpAwJQKpA}JPkBbKqGe@{InDaEmAm^b@@gB_PQoBi@?qBkW_@yAw@JyAah@gAXtN"
+  },
+  {
+   "id": "jog-foot-campus",
+   "service": "routing.openstreetmap.de",
+   "profile": "foot",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.37773,
+     -7.775454
+    ],
+    [
+     110.387308,
+     -7.773066
+    ],
+    [
+     110.395744,
+     -7.756716
+    ],
+    [
+     110.410254,
+     -7.78349
+    ],
+    [
+     110.389,
+     -7.802013
+    ],
+    [
+     110.382953,
+     -7.783269
+    ],
+    [
+     110.37773,
+     -7.775454
+    ]
+   ],
+   "legs": [
+    1670.4,
+    2328.9,
+    4456.9,
+    6794.9,
+    3908.2,
+    2187.4
+   ],
+   "polyline": "psmn@ycu`TeAuAiJaBZeE_DGa@cE_GsBTaAhEC`@sEkF}BpGeNpA_IBaAiPaCmBkBcj@iObBuL{LwBuPeHeFq@yAh@vH]jEdB~CkDxHnBnKb@tEkDvFFpCwJbFVa@iKlTq^fQ|@t@eE`Kn@j@eNfG\\d@aCx_@^CoKz@J{@KUfyBJxAnEX`C`BXpB~Fh@g@nI`Fp@@f_@nApGcBfJn_@nCCsJxA[N{BnOmAvC~@pFo@rCbARu@xFJrB_WpAJxAoNnEj@F_MG~LoEk@yAnNqAKqBzV{FGSt@sCcAqFn@wC_AoOlAMzB{AZBrJo_@oC`@uB_Ds@JiA{AOPsC_AEf@kAaA}DtAU@mDuIbCeFuBQiCYbAsCAm@fIaBtDaEk@WfDyB[oBzFkCQ_CrSgWqE^aDbF`AFmA"
+  },
+  {
+   "id": "jog-car-ringroad",
+   "service": "routing.openstreetmap.de",
+   "profile": "car",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.361212,
+     -7.74733
+    ],
+    [
+     110.368488,
+     -7.750612
+    ],
+    [
+     110.383544,
+     -7.755983
+    ],
+    [
+     110.395744,
+     -7.756716
+    ],
+    [
+     110.410356,
+     -7.783582
+    ],
+    [
+     110.431608,
+     -7.785263
+    ]
+   ],
+   "legs": [
+    1095.8,
+    2000.1,
+    2002.6,
+    6092.2,
+    4798.9
+   ],
+   "polyline": "xchn@q|q`TNrBhESlJq[fA}RtGmk@YwLnA{HtFsNxEiGl@m@tC`Bb@eCl@Nm@Oc@dC_DwAxZwZpB_KaHac@iFuAyAh@k@gAtLxA|kA|a@piA~L`AelCrKQsIZ_AxSd@y`E~AJoAE?b]tINBjH"
+  },
+  {
+   "id": "jog-car-monjali",
+   "service": "routing.openstreetmap.de",
+   "profile": "car",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.368488,
+     -7.750612
+    ],
+    [
+     110.367178,
+     -7.782828
+    ],
+    [
+     110.350799,
+     -7.80102
+    ],
+    [
+     110.364803,
+     -7.801383
+    ],
+    [
+     110.3642,
+     -7.805104
+    ]
+   ],
+   "legs": [
+    3861.0,
+    3414.6,
+    3050.8,
+    640.5
+   ],
+   "polyline": "hxhn@ajs`TnBcPzW`G~kDfP@jf@bNVvM~ExBfK~E\\rClIHjKfcAxKGlEfAevAfHd@lDo\\oLl@e@pYrHp@DtE|Kp@NaE"
+  },
+  {
+   "id": "jog-bike-loop",
+   "service": "routing.openstreetmap.de",
+   "profile": "bike",
+   "precision": 5,
+   "waypoints": [
+    [
+     110.363523,
+     -7.789665
+    ],
+    [
+     110.3662,
+     -7.790104
+    ],
+    [
+     110.37552,
+     -7.790374
+    ],
+    [
+     110.374481,
+     -7.783199
+    ],
+    [
+     110.382953,
+     -7.783269
+    ],
+    [
+     110.389,
+     -7.802013
+    ],
+    [
+     110.400999,
+     -7.801528
+    ],
+    [
+     110.410254,
+     -7.78349
+    ]
+   ],
+   "legs": [
+    365.5,
+    1487.7,
+    1827.9,
+    2014.9,
+    3097.8,
+    1405.3,
+    3042.5
+   ],
+   "polyline": "llpn@_kr`Tl@@K_Or@YwBIn@uOwGoOdC{HKsC~BXhAtCxAAGuNYuNuJ{@t@hLkA`QeGHa@gEoTsBgAj@j@Zk@eBvVzB`DwIyBsA`AuJm@s@bBgJyAgHgDu@kIbAwAsAeFEl@aCQiC|Ae@fT{@OuHpAsKrCQ~AvE~Cb@t@oGbLDXsB~e@~HfAqG`JnBvIDBsGt@ydAyCGB}CeH_@EjB_AA}o@mEeBaB@cDyCk@_@uH_`@cI^kBiK_FSdEEoSr@J"
+  },
+  {
+   "id": "zrh-sbahn-kaeferberg",
+   "service": "api.transitous.org, S9, HB to Hardbr\u00fccke to Oerlikon",
+   "profile": "rail",
+   "precision": 6,
+   "polyline": "u{vjyAyighOaBbJsRngAg^frBiKtd@qInZcDzLyCfMsDjRk@fD}B|MiEbZiBrNoHxo@_Hbg@yHpd@}I`g@Ox@cElUmCdRgBfOcB`OyEjc@mBhQmBhP_BbM_ApGk@nDsAxHsA|GKf@_@hBeAtE[rAuAnFyAtFuAxEaBlFqAxDsBxFw@rBiBxE}BtF}BjFgB`E{Nv[oClGqEnKuJbWgCfHyBlGeFvOwArEmC`JmClJmBfHkD~MoCdLoCvLmDbQqE`VeG|]Kd@gDzR}ZxhBi@zC}BbNmBzLyAtJeAjHeAtHmGzd@yDpVoXn}AaDrQyRjhAgIpd@gAhGuEpW_BbJmHhb@oA|GsCtNkBbJkBjIiBjHmCrJyB`HqB|F_DhIyAhDkBfEqBdEcBbDmBnDsA|B]j@sBbDuCjE_DfE{CzDqEhF}D`EoEfEaCrBeClBaEvCeEnCcEbCyDnBaEnBaE~AuDtAoDfAgFtA{EbAaFx@gEh@_Fb@sEV_DJyDDsD@cEKyEQuE[uFm@mDe@mFaAiDu@cAS}Cy@{C}@}HgC_GwBoEaBuNqFwOcGaLsE}KwEsf@yTk}@ia@ov@m]oNoGm`@iQUK_H_DmOaHoYgNiX}OgUqPgNgLyPeP_P_QqRwUsKuNy^im@wPk]aNs[yNka@}Nse@{Jka@kJkd@{Gu`@uE}[aMw~@ycB}oMwHaj@uHee@_Jmc@oNok@uJ{Z_HcSkLqZc[eq@u_@sm@}TqZuUgWuf@id@wCaCyAeAgE{CsHaFoHsE{A{@q@_@kM}GqMmGcSeJaDsAkKaFaJwEwQqJsQmJyEiCwBkA{LiIwL_KeI_IaKuKqOiQc@i@iC}CwMeRwEmHkEkHyEsIiEiIqXuj@sIuQ{DcJ{AmD{EuL{Quc@gAkCGKsJeUqB_F{BwFcCoGoCyHiCyHkB_GqB{GqBeH{@cDU{@_BkGsHsZ"
+  },
+  {
+   "id": "zrh-szu-s10",
+   "service": "api.transitous.org, S10, HB to Uetliberg",
+   "profile": "rail",
+   "precision": 6,
+   "polyline": "q~tjyAizehOwKvn@}AdMq@rHYbGSvIAjKPdJd@xHh@nH~@lHbBrJ`C|JxCbJpDxItF~JrIrLzJxLdIvJlFtGlSpV~DxEt_AbiA`Q`S|KdLbFlE~WnSvHzFdUtPfAz@rMpJdJbG|JvFn\\lQpKtFh@ThH~CjEpArEdA|Dr@jFn@dUlBhFb@vF~@|Dz@nEpAvH|CfJdF|DvCrDzC|DvDjIpJfU~YrKjNtEhF|DdEtDbDxFrEjEbDlEfD|DtClJdHrHtFZVxB`BpCzB`BtA`BxAdB`BpBtBnBxBjB~B|AzBzA~BjB~CtAfCxA~ChAhCrAjDnAnDdAjDdArDv@|C|@tD~@fEbEvS|@lEz@fEt@lDdArEt@`D|@jDr@hCbAnDjA|D`A|CnAtDfAzCfBvEbAhC|@vBxAdDfBvDnAfCxAxCnBpDlBdDtA~BxBhDzBdDdCjDxBtCtBjCjBzBlBzB|ChD|CfDtBvBvBvBrFnFnCdC|CpCrBfBvBhB~DdDNLbCpBrCxBzCvBrBtAjDrBrC|AtCvApClA|CrAbLvEbGhCbCjA`ChAdCrApC~AhBhAt@d@hAv@jBtA`BpAlJnId_@h^~E|ElFjFpBtBlBrBjJlL~AxBrC|DrCdFl@hAnBdE|@tBl@bBd@tAd@~Af@fBRv@Nt@Pn@Jj@Px@Nx@XdBRxAT~AJ`AJ`AT`CH|@Hz@NxBD|@Dv@D`AD|@DxBDdB@pB@|BA~AA~BElBEnBGfBKvBMxBQtBQjB[xC[lC[tBa@~B_@lB_@hBq@vCk@zBmB`H_ElN_AhDk@tBu@fCMb@yB~HsE`PaDbL{Mne@}ApFoAlE{@|C_BrFqAtEoAtEiAhEeAhEeAzEy@xDs@xDo@rDm@nDYpBc@~Cg@tDe@dEg@|Ee@~Eu@`J{@fKq@hIkFpo@_W~|CgUjqCgFtn@m@fHM~Aa@|Ea@|EOrBeAbMg@lGYjDk@tIG~@c@`Hi@jJ[jGc@zKa@bLKpC]dLMrFM|FKrFEfDEjDKhJElGCrE?lIAjIBh\\?tSDbl@?rFBtb@?lD?`E?hD@lEL`mDJjdC@~@?bAD`y@@bKBpG@~DD~DHdLJfNBrDDdF@fF?nDCdD?n@CpBEdDGjDGlCInCMvCM|CQjDUtD[rEOzAUtC]bDU`CWzB_@zCe@bDe@`Dc@nCc@fCe@jCa@tBg@`Cg@~B]zAo@lCw@|Co@|Bk@pBq@|B_AvCoBfGmGpR{CrJaChHcCvH{@vCm@vBm@|Bk@~Be@rB_@fBg@hCe@rC_@|B]jCa@xCa@rDk@rF{Cb\\_Dh\\e@lE_@dD_@zCe@~Ce@~Cc@hCi@pCo@bDk@dCq@rCeB|G}YbgAoBpH}@pDk@~B{@xD}@fEu@rDu@bEo@vDa@fCa@nCk@|Di@dE]tC]~CYrCWnCa@tEYxDW~DUzDUtESfEyHh{BOtEIxBOpDOvDSlDUzCSlCSzBUnB]nCc@xCg@vCe@fCm@rCk@`Cq@hCs@dCe@|Ak@bB{@fC_AdC_BlEuShj@gAxCuP|c@}Vfq@oJ`WcArCgA~Ce@vA_@nAw@jCeAvDaArD_BlHs@pDw@~Dm@lDo@fEi@zD_@dDm@jFo@xGwErh@uCp[SfCYpDO|BKnBMlCSfGKxDIzCMnDM|CSfDWfDYzCWhCk@fEm@lEuFr^{@`G}@jGg@lE]vCm@dGc@~Eg@|GW`EU~DQnDUhGO~EIzDGzDGvFAlF?lE@lDFdHNbJzAfq@~@fb@JlELvEJdDPlEXhFRtDX`ERfC`@`F^vDZfDh@lEb@pDZxBv@pFl@vDf@tCdAvFn@hDr@fDlAjFjAzEvAhFrAvE|@vCp@vBr@~Bzf@j~AbRhl@fGvRvAjEt@zBfAzCz@|B`AbCbA|Br@vAz@`BhAnBdAbB`A|AtAjBbBtBpAvAxAzArArAnAfAxB`BzAdAbAn@hAn@pAp@~@d@bAb@lCbA~Af@bBb@zA\\|AXnAPlBRrBN~AF`BDzA?pBE|AIdBM`CYfBYhB]hBe@xBs@vBu@pAk@zAs@~A}@lAu@zAaAzAiAxAkAlAgAjAkAjBqBnAyApAcBhA_Bx@oAHKr@kA~@aB~@gBpAmCpA{Cv@mB~@eCjBmFlBoFzHcUfn@}gBlEkMdBeFjBwFxAqEzAcF~AuFfBuGbCgKfB{HdB{I|AyIpAaIjAmIr@kFn@kFj@iFd@{Ep@wHd@kGd@_Hb@kIXkGT{FNkFJcELcHFaGDsG@mJ?mZ?yTByEBqDF{DLiDPcDTeDTyC^kD^_Dz@sFn@mDr@gDp@yCv@wCx@mCdA}Cn@eBfAqCdA}BbAuBtAiCbBsChBqCpAcBbBuB`BiBzAwApBgB`Ay@bBmAvBuArAu@~A{@tB}@vBy@rC}@hBc@pFeAnEu@vB[xAO|AKxAGzAA`BBjBDjEPpAHvCJfCDxB?tBGpBQvAOlAS|A[rA[bA[dC}@vAo@tAu@`BaAfBkAfA{@pAiAnAmAlBuB~@iA|@mAt@gAjAkBl@eAn@iAbAwBfAcCjAqCnBcFdGgP`AeCnAaDL]j@uA`AwB~@oBhAuBjAoB|@uA`AuAz@kAdAoAbAiAbAgAfAgA`Ay@~@w@r@g@z@i@t@c@~@c@p@]|@]lAa@nA]~A[v@MfAM`BKxCGfCCpC?xCBfADhAF|AN`AJdAPlCh@`Cp@zAh@tBz@`B|@lBfAtBvAbBrAdB~A`BdBjArAlCpDdBlC`CfEfLxT|BdE`BrCpApBrAhB|AlBjAnAtAnAbBxAfAt@lAx@|BnAzBbAjC|@fBb@lB^jBTxBP`BDvA@lBAxAItAMtAQpASfB_@jA]xAg@fBs@nAm@tAu@hBkAxAgA|AqArAqAtAyArAaBpAiBdA_BhAoB`AiB|@oBbAcCz@cCr@uBr@iCp@iCb@qBb@cCb@gCVgBTkBXsCRkCLuBJuBF{BFqC@aB?cB?kBCgBEoBKgCG}AMkBKsAO_BSqBUmBOeAUwA_@yB_@gBYuAe@iBe@eBo@sBk@eBk@{As@gBo@sA]u@s@uAaAeBkAiB{@mAgAuAeAoA_AaAeAeAsAgAcBsA_BiAeBkAqQeLcb@mWyCkBoCgBiCkByBcBqAmAoAmAsA{AuAcBqAiBsAuBuAcCsAiCmAoC_AaCo@eBy@oCw@oCw@_Do@_D_@uBe@qC[eC]}CYaDWcEMcDKkDEyD?uDB{CHqDJyCRsDRsCX{C^aDf@wDp@wD`A}Et@{Cv@mCrAeEnAcD|AoDxA_D|AuCxAgCnAqB`BeCxAoBhB_CpB}BtAyAhBgBvBmB`CkBtB{AjBiAtBkAhB{@`CcAnBs@vBo@hBg@dB]hB[pDe@xCSbBIxBAbDBdA@hADtCLxG\\jETdER|CJxBDnB?jBCnBIjBMbBQzB[pB_@|A]`Ba@nA_@fC{@xB}@bBw@zAy@|A}@dBgAbBmA~AmAjAcAxAuA`B_BxAcB|AgBrAiBfBgCnB_DnBkDtAwCz@iBv@kBr@cBn@gBr@oBvAcErFiPzGeSfCoHfA{CdAmCfAcCbAyBnA{BxA{B~A}BxAkBlAqAjAgAxAqApAaA|AeAfAm@jAq@nB}@zAm@zBu@nA_@lAYjAW`AQ`AMvAOjAKxAExACfB@t@Dx@Dh@Dj@FfALr@Jp@Jza@jH"
+  },
+  {
+   "id": "zrh-seefeld-eth",
+   "service": "routing.openstreetmap.de",
+   "profile": "bike",
+   "precision": 5,
+   "polyline": "ai``Hgres@cAp@eAx@MHOJsAbAKHKFi@`@]VA@wAbAKFEBaAt@IFMH_BlAYR[ROLOJ]Vw@j@GDEDuA~@GDKHcAr@OViAx@ID?R@JFdARhD@T@L@TuAr@UN[LYPoAp@GPuAp@aBz@WLEBMFEBc@RkB|@IDIDE@}@b@u@^cClA]Tu@f@ABGMCGCECEAEEICEACDi@LuAHc@ICGCEBKLIHMLYTA@KNAEAGCKAE??AGC@GDMHIHKJCBYZIVm@p@aBhB[ZKAAAC@QRa@b@IJCNMBO@I?I?KASAO@S@WFIBIBMBKDMDo@ZOHa@Lc@Jm@Fi@HAMCMAKAGScAQq@Me@KFQJQF[DDr@DrA@h@?JO?o@DU@q@B[?e@?U?o@As@C_@Cg@GYEe@I[GEASEQEC?A?AAOCa@IuCo@IA{A_@MSGGKI[KYOMCSIEGGKCICMEKCEAAEAEAGAE?G@KDQCI?m@AsCCgA?a@?C?c@BGIGCM?eAD?U?E?G?EBGBEBMDOL[^m@X_@FGLKdAm@JG~A}@v@a@j@[LIj@]JKBEBG@I?IC[Ky@COCS@[@CBADAMgA^ONGLEFC"
+  },
+  {
+   "id": "zrh-net-bike-west",
+   "service": "routing.openstreetmap.de",
+   "profile": "bike",
+   "precision": 5,
+   "polyline": "{gd`Hcpds@GBMDOF_@NLfAE@C@ABAZBRBNJx@BZ?HAHCFCDKJk@\\MHk@Zw@`@_B|@KFeAl@MJGFY^_@l@UFKHGHEHCFCPCRBRBJLNLHVC@?r@ELIb@CB?`@?fA?rCBl@@H?PBCN?H?HBT@D@DBPBL?J?N?T?F?D?DBJ?\\?H@J?JKlCGd@G`@CPE\\AR?T?n@@f@Dv@?X?RCf@CVKr@CLB@@@FB@@B@@@@?@@@@FB??DBDBB@@?F@H?BMBBCC@G@G@GpAh@zB~@HBAHAFAFCLAF?BW~ACLAJe@zCAFAJELAHCHCFSn@k@zABBBBHNj@\\\\RJ@JAEREXCDCBCBEDDX?D?B@B@B@FHNv@bA`@h@HJTZ`@d@`A~@?@lBjBTTn@j@ZXDGLJLDLBnBEB?Ha@BIBA@ADBLBHBFJZf@VPBHFHLJ?^GZAHIXh@b@Z\\^b@A@CFl@p@b@`@ZNLFLBF@PDF@?FAFRJPJLFBBNJLJvAxAXZXZ\\d@Zd@^d@\\d@FFT\\d@r@F?`@b@@@?F?FABABCBABu@vAGJ@@FJDHHN@BBB@BCN]rCWpCCRAR@TBTDVd@bAHRh@hAABGHEFCBCDFNIDEBEFCHQnAAFIf@CNKN[d@KLW\\GF{@dA?@o@x@GHGH_AlACDIHA@ABCBA@EFs@~@EDEFs@~@]b@CDCDPh@L^^lAFREFBHSXe@l@GJAH_@d@AB?@?@EDP^n@xAHNDJHN`AjBBDPZR`@HR@BHNMl@CPAR?H?VBb@B`@@H@NNjCBV@TBZJlB?^?Z?J@P@XAV@J?NBXDh@@NBJBLBJFLB`@Dj@H`BFdAB^@HBb@Dt@Dl@Dj@@RB^CXCd@A@?B?F?\\BZBb@BTNbCBf@F`ABRPl@TvD@NDd@Gn@Bd@LrBB^Bb@D\\D`@P~@FnAFv@LrB@NBd@Bf@Dn@BV?HI`@@RHrAF`AFhADj@FbAF~@VdAF`AFv@@TJfA@PJvAF|@VhD@NHfAJlAEX?D@NBv@@VAN?J@?F@F@B@@B@?DB@@HJJNDF@BBJDL?A@L@N?L"
+  },
+  {
+   "id": "jog-ugm-kaliurang",
+   "service": "routing.openstreetmap.de",
+   "profile": "car",
+   "precision": 5,
+   "polyline": "d_kn@aru`TD[@GSGa@MEAYK_@McA[iA_@CA_AYw@WcBi@]ISG_@KaCs@OEwAc@qBo@kA_@s@U}Ak@q@YGC]OMGm@WSGAAQC]QKGIEOIOIWMKG[OIEGK}As@gAi@KEo@YmCsAmB_Ag@Uy@c@gAg@eB}@CAWKGE_CiAsBeAgAi@_Bw@KEMGaGwCECoB_AuDkBqEyB{C{Ao@[YM{@c@MGmCsA}Au@mAm@e@UuAq@a@UwAq@aAg@wAq@}@c@o@]kGaD_@Q}@e@KGuCuAIEw@_@SI]QOIWMcAe@eCmAsAo@SIm@[i@WmB}@y@a@s@]oB_AmB}@MG]QUM_Bu@CCcHiDw@a@eAg@iAk@{BiAa@SiCoA}L}FSK_Ac@k@WEC_@Q}CyAs@]cCkAgEoBmAm@gEuBa@UmAm@qAq@[O{Aw@WKsAm@OGoB}@sCsAICiEuBQIoAm@sAq@kB{@}BgAw@a@mAi@}Aw@{BgAOI_@S[OqHkDOKyEaCsB_A{@a@_Bw@wFoCsDkByB}@uBcA}@a@g@UeAq@QOy@{@EGUSYUyC}AeBy@ECSKm@[w@c@aB{@kCoAeAi@qAm@IEaBy@gCmA[O_@Oc@S{@_@MEa@Ow@]_@Oy@_@QIOGSGIAQCMCMAi@?_@A{@AeCCm@?A?_@A_@?SAYC_A@W?I?w@C]?[?aB?m@GSAuAAWAe@AU?K@o@Cg@?]AU?[AeA?k@?mA?W?aAAy@?k@EcAIq@Ec@CIAs@EqBM{@IuAK{B]_@Ie@Kw@Ka@GSAU?o@Fg@NE@]Jm@Ti@Rm@R_@Ns@XUFe@Pe@Xk@T}@`@MFOH]JaA`@c@RaA^q@Ze@LUBQ@K@w@DuAFo@@Q@_ABcAFyADqADgABsACyBIQ?y@AwBKkBGyCGaBGm@AiBGIAmBI}AGkAEs@CgBGQ?[Am@CqAEU_@U]?O@WBg@@M?Wa@o@SGaAMyAOu@Eu@Iw@GaAs@WSc@]MKKEe@OeB_@IAo@Oi@KoGuAiCk@}@UOEw@Wg@QCAaAUeAWC?SEe@KWGaA[{@YwBs@MC{DgAUKs@UUMUQu@q@uDoCG@MBQLg@x@Yf@c@^[Ja@@_BOKA{AQkAMkAK_BOiBQUC_BKsCWkAIiCUqJgAeCGwGk@yCYgAMuAOeCWgDg@KAqAWg@Ko@GkCY_CUi@IWC_AIaCSw@GgAKQ?k@Ao@D}Fd@aBNyBP[Bg@FO@gAHgBFiHPgAByD?_B?aECYAg@?S@M@yBp@sC~@y@V[FO?S@qGAkCAO?o@Es@IK?_@OOSOc@MUQKUGo@KsCc@UEa@GiBSSAw@IYCOAa@BQAaAAE?C@EBCBSRIPs@nAKFMBI@MAc@Ys@e@qAkA[[c@_@a@IoAGMAc@C}BKqCM_AEcAGsCMg@C}D[kBOuCWg@EiDK[Ey@GcACGAQ@W?_@Jg@HYJm@j@_@\\WHSBUCWKg@[m@_@]YQUCYBo@AKESKMOIQEQ?Q?iCVmCTE?e@?eCAc@CUEgB}@MMGOG_@Bc@AKCUGMQISAWHIJIPYl@aCpBe@ZSNMFOF[AQAEAqABcAIc@GsAa@g@Kg@Ii@Eg@?w@DUHSJUHi@JWHSLMJw@dAWVQHqAPq@HDVJh@Fn@BX?H?L@t@CpAxAHVDdADVDD@CJCNC~@"
+  },
+  {
+   "id": "jog-net-bike-south",
+   "service": "routing.openstreetmap.de",
+   "profile": "bike",
+   "precision": 5,
+   "polyline": "|oln@_fu`T`@oBFUJBfAT^HNBvAZbEx@f@LB?EVUdA@F?D@B@B@B@@BBB?dB\\jB^pCh@VFd@J~@R`APVFB@??DH@@@@BBRB`ARfATD?DAD@D?D@@@@@BBBD@B@D@B?B?BAB?BA@?z@?ZA`B?\\AV?L?FCP?DALCLAN\\Jr@T~Aj@b@Lf@Pf@Nj@Pb@LZHZJJBfB\\dAPl@HJB\\FRDfARTDdAPF@z@JZDR@B@fAPp@JpAPb@Dr@JF@D@\\DZDF@?\\?L?H?lB?^?|@?dAG`@Al@?D?\\?\\?V?P?V?F?XAD?L?H?P?J?R?F?T?F?L?^AZFXAtAAvA?P?D?VHBDDDF@F?FX@J@f@Bz@Fr@D`AFH@n@DXB`@BnBLtAHx@Fv@Dx@Fx@Ft@D~@FD?p@Db@Df@B\\Bh@DZ@N@N@RB`AFP@F?B@L@H?f@DN@b@BpAJv@D~@Fb@B~@FVBt@Dz@Fz@F~EZr@Dn@D~DV~BNbBJvEXtDVn@Dn@Fn@DrAHb@B`@DfAF@Q@GD??AzBLTBFC"
+  },
+  {
+   "id": "zrh-rail-weinberg",
+   "service": "brouter.de, profile rail",
+   "profile": "rail",
+   "points": [
+    [
+     8.540322,
+     47.378629
+    ],
+    [
+     8.540651,
+     47.378559
+    ],
+    [
+     8.541061,
+     47.37853
+    ],
+    [
+     8.541437,
+     47.378532
+    ],
+    [
+     8.542097,
+     47.378665
+    ],
+    [
+     8.542659,
+     47.378745
+    ],
+    [
+     8.542894,
+     47.378889
+    ],
+    [
+     8.542915,
+     47.379043
+    ],
+    [
+     8.542571,
+     47.379835
+    ],
+    [
+     8.542595,
+     47.380078
+    ],
+    [
+     8.54277,
+     47.380378
+    ],
+    [
+     8.54246,
+     47.380883
+    ],
+    [
+     8.541945,
+     47.381543
+    ],
+    [
+     8.541801,
+     47.381849
+    ],
+    [
+     8.541653,
+     47.38248
+    ],
+    [
+     8.540932,
+     47.383346
+    ],
+    [
+     8.540403,
+     47.383905
+    ],
+    [
+     8.539997,
+     47.384445
+    ],
+    [
+     8.539863,
+     47.385384
+    ],
+    [
+     8.539661,
+     47.386812
+    ],
+    [
+     8.539497,
+     47.387642
+    ],
+    [
+     8.539069,
+     47.388498
+    ],
+    [
+     8.539079,
+     47.38977
+    ],
+    [
+     8.538798,
+     47.390972
+    ],
+    [
+     8.538644,
+     47.391819
+    ],
+    [
+     8.538228,
+     47.392512
+    ],
+    [
+     8.537166,
+     47.394207
+    ],
+    [
+     8.536492,
+     47.394838
+    ],
+    [
+     8.534579,
+     47.396156
+    ],
+    [
+     8.533927,
+     47.3968
+    ],
+    [
+     8.533537,
+     47.397698
+    ],
+    [
+     8.533183,
+     47.398702
+    ],
+    [
+     8.533191,
+     47.399303
+    ],
+    [
+     8.533503,
+     47.400001
+    ],
+    [
+     8.534939,
+     47.401963
+    ],
+    [
+     8.536297,
+     47.403264
+    ],
+    [
+     8.537654,
+     47.405921
+    ],
+    [
+     8.538558,
+     47.407801
+    ],
+    [
+     8.539522,
+     47.408944
+    ],
+    [
+     8.541755,
+     47.410259
+    ],
+    [
+     8.542728,
+     47.410711
+    ],
+    [
+     8.54413,
+     47.411258
+    ]
+   ]
+  },
+  {
+   "id": "zrh-rail-stadelhofen",
+   "service": "brouter.de, profile rail",
+   "profile": "rail",
+   "points": [
+    [
+     8.54204,
+     47.378
+    ],
+    [
+     8.54279,
+     47.37769
+    ],
+    [
+     8.54455,
+     47.37699
+    ],
+    [
+     8.54539,
+     47.37656
+    ],
+    [
+     8.5461,
+     47.376
+    ],
+    [
+     8.54667,
+     47.37539
+    ],
+    [
+     8.54727,
+     47.37449
+    ],
+    [
+     8.54765,
+     47.37357
+    ],
+    [
+     8.54784,
+     47.37255
+    ],
+    [
+     8.54783,
+     47.3719
+    ],
+    [
+     8.54759,
+     47.37102
+    ],
+    [
+     8.54717,
+     47.36999
+    ],
+    [
+     8.54711,
+     47.36924
+    ],
+    [
+     8.54721,
+     47.36868
+    ],
+    [
+     8.54753,
+     47.36788
+    ],
+    [
+     8.54797,
+     47.3673
+    ],
+    [
+     8.5487,
+     47.36669
+    ]
+   ]
+  },
+  {
+   "id": "zrh-rail-wiedikon-enge",
+   "service": "brouter.de, profile rail",
+   "profile": "rail",
+   "points": [
+    [
+     8.53848,
+     47.37846
+    ],
+    [
+     8.53376,
+     47.37973
+    ],
+    [
+     8.53157,
+     47.38032
+    ],
+    [
+     8.53043,
+     47.38056
+    ],
+    [
+     8.52973,
+     47.38068
+    ],
+    [
+     8.52778,
+     47.3812
+    ],
+    [
+     8.52678,
+     47.38134
+    ],
+    [
+     8.52481,
+     47.38129
+    ],
+    [
+     8.52384,
+     47.38121
+    ],
+    [
+     8.52301,
+     47.38103
+    ],
+    [
+     8.52209,
+     47.38064
+    ],
+    [
+     8.52124,
+     47.38004
+    ],
+    [
+     8.52021,
+     47.379
+    ],
+    [
+     8.51956,
+     47.37827
+    ],
+    [
+     8.51899,
+     47.37755
+    ],
+    [
+     8.5188,
+     47.37712
+    ],
+    [
+     8.51867,
+     47.37642
+    ],
+    [
+     8.51872,
+     47.37591
+    ],
+    [
+     8.51897,
+     47.37521
+    ],
+    [
+     8.51928,
+     47.37468
+    ],
+    [
+     8.51996,
+     47.37383
+    ],
+    [
+     8.5208,
+     47.37319
+    ],
+    [
+     8.52334,
+     47.3714
+    ],
+    [
+     8.52412,
+     47.37093
+    ],
+    [
+     8.52464,
+     47.37054
+    ],
+    [
+     8.52549,
+     47.36991
+    ],
+    [
+     8.52864,
+     47.36731
+    ],
+    [
+     8.53005,
+     47.36535
+    ],
+    [
+     8.5307,
+     47.36408
+    ]
+   ]
+  },
+  {
+   "id": "zrh-rail-altstetten",
+   "service": "brouter.de, profile rail",
+   "profile": "rail",
+   "points": [
+    [
+     8.51736,
+     47.38501
+    ],
+    [
+     8.51503,
+     47.38564
+    ],
+    [
+     8.51373,
+     47.38603
+    ],
+    [
+     8.5119,
+     47.38669
+    ],
+    [
+     8.50985,
+     47.38748
+    ],
+    [
+     8.50846,
+     47.38795
+    ],
+    [
+     8.50733,
+     47.38823
+    ],
+    [
+     8.50605,
+     47.38842
+    ],
+    [
+     8.50375,
+     47.38871
+    ],
+    [
+     8.50189,
+     47.3891
+    ],
+    [
+     8.50049,
+     47.38943
+    ],
+    [
+     8.49918,
+     47.38964
+    ],
+    [
+     8.49754,
+     47.3898
+    ],
+    [
+     8.49571,
+     47.39
+    ],
+    [
+     8.49439,
+     47.39023
+    ],
+    [
+     8.49273,
+     47.39061
+    ],
+    [
+     8.49123,
+     47.39097
+    ],
+    [
+     8.48892,
+     47.3916
+    ]
+   ]
+  },
+  {
+   "id": "jog-rail-main",
+   "service": "brouter.de, profile rail",
+   "profile": "rail",
+   "points": [
+    [
+     110.363507,
+     -7.789102
+    ],
+    [
+     110.364691,
+     -7.789187
+    ],
+    [
+     110.3654,
+     -7.789288
+    ],
+    [
+     110.366047,
+     -7.789561
+    ],
+    [
+     110.366659,
+     -7.789685
+    ],
+    [
+     110.367888,
+     -7.789845
+    ],
+    [
+     110.368742,
+     -7.789994
+    ],
+    [
+     110.370339,
+     -7.790261
+    ],
+    [
+     110.371433,
+     -7.790372
+    ],
+    [
+     110.372238,
+     -7.790349
+    ],
+    [
+     110.373083,
+     -7.79028
+    ],
+    [
+     110.374124,
+     -7.790303
+    ],
+    [
+     110.376466,
+     -7.790116
+    ],
+    [
+     110.378256,
+     -7.789855
+    ],
+    [
+     110.381737,
+     -7.78958
+    ],
+    [
+     110.386565,
+     -7.789188
+    ],
+    [
+     110.390636,
+     -7.788861
+    ],
+    [
+     110.396031,
+     -7.788419
+    ],
+    [
+     110.400738,
+     -7.788034
+    ],
+    [
+     110.405414,
+     -7.787659
+    ],
+    [
+     110.410069,
+     -7.78729
+    ],
+    [
+     110.416563,
+     -7.786765
+    ],
+    [
+     110.427156,
+     -7.785905
+    ],
+    [
+     110.432742,
+     -7.785447
+    ]
+   ]
+  }
+ ]
+}
