@@ -1,12 +1,20 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
+import type { Layer } from "@deck.gl/core";
+import { TripsLayer } from "@deck.gl/geo-layers";
+import { ArcLayer, PathLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { ExpressionSpecification, Map as MapLibre, StyleSpecification } from "maplibre-gl";
 import * as maplibregl from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
-import type { Twin } from "@/lib/twin";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Flow } from "@/lib/mobility/flows";
+import type { TripPath } from "@/lib/mobility/position";
+import type { Twin, TwinAnomaly } from "@/lib/twin";
 import { LINK_STYLE } from "../mode-style";
-import type { Layers, Selection } from "./selection";
+import type { DayClock } from "./clock";
+import type { Crowd, Head } from "./crowd";
+import type { ColorBy, Layers, Selection } from "./selection";
 
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
@@ -53,71 +61,128 @@ function addTwin(map: MapLibre, twin: Twin) {
   map.addLayer({ id: "chargers", type: "circle", source: "zones", filter: [">", ["get", "kw"], 0], paint: { "circle-color": "#f59e0b", "circle-radius": ["interpolate", ["linear"], ["get", "kw"], 22, 3, 150, 6.5], "circle-stroke-color": "#07090e", "circle-stroke-width": 1.5 } });
 }
 
-export default function TwinMap({ twin, selection, onSelect, layers }: { twin: Twin; selection: Selection; onSelect: (s: Selection) => void; layers: Layers }) {
+/** Minutes that stay visible behind a person. */
+const TRAIL = 7;
+/** The largest flows of an hour. Hundreds of single trips would hide them. */
+const MOST_FLOWS = 70;
+type Rgba = [number, number, number, number];
+
+type Props = { /** The city itself. A new object builds a new map. */ twin: Twin; anomalies: readonly TwinAnomaly[]; crowd: Crowd | null; clock: DayClock; selection: Selection; onSelect: (s: Selection) => void; layers: Layers; colorBy: ColorBy };
+
+export default function TwinMap({ twin, anomalies, crowd, clock, selection, onSelect, layers, colorBy }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState<MapLibre | null>(null);
-  const select = useRef(onSelect);
-  useEffect(() => { select.current = onSelect; });
+  const [scene, setScene] = useState<{ map: MapLibre; deck: MapboxOverlay } | null>(null);
+  const live = useRef({ onSelect, crowd });
+  useEffect(() => { live.current = { onSelect, crowd }; });
 
   useEffect(() => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const wide = window.matchMedia("(min-width: 1024px)").matches;
-    const view = new maplibregl.Map({
+    const map = new maplibregl.Map({
       container: box.current!, style: STYLE, center: twin.center as [number, number], zoom: twin.zoom - (wide ? 0 : 1.3), pitch: wide ? 42 : 20, maxPitch: 70, minZoom: 9, maxZoom: 18,
       attributionControl: { compact: true, customAttribution: "Network © OpenStreetMap contributors" }, ...(calm && { fadeDuration: 0 }),
     });
-    view.setPadding(wide ? { top: 70, right: 340, bottom: 170, left: 350 } : { top: 70, right: 0, bottom: window.innerHeight * 0.46, left: 0 });
-    view.jumpTo({ center: twin.center as [number, number] });
+    map.setPadding(wide ? { top: 70, right: 340, bottom: 170, left: 350 } : { top: 70, right: 0, bottom: window.innerHeight * 0.46, left: 0 });
+    map.jumpTo({ center: twin.center as [number, number] });
     // Missing tiles are no reason to fill the console: what matters does not depend on them.
-    view.on("error", () => {});
-    view.on("style.load", () => {
-      addTwin(view, twin);
-      setMap(view);
+    map.on("error", () => {});
+    const deck = new MapboxOverlay({
+      interleaved: false, layers: [],
+      getTooltip: ({ object, layer }) => {
+        if (layer?.id !== "flows" || !object) return null;
+        const { from, to, trips } = object as Flow;
+        return { text: `${twin.zones[from]!.name} to ${twin.zones[to]!.name}: ${trips} ${trips === 1 ? "trip" : "trips"} in this hour`, style: { background: "rgb(9 11 17 / 0.92)", color: "#e9eef6", border: "1px solid rgb(255 255 255 / 0.14)", borderRadius: "8px", padding: "6px 10px", fontSize: "13px", fontFamily: "inherit" } };
+      },
     });
-    for (const [layer, kind] of [["links-hit", "link"], ["zones-dot", "zone"]] as const) {
-      view.on("mouseenter", layer, () => { view.getCanvas().style.cursor = "pointer"; });
-      view.on("mouseleave", layer, () => { view.getCanvas().style.cursor = ""; });
-      view.on("click", layer, (e) => {
-        // A zone lies on top of the links that meet in it.
-        if (kind === "link" && view.queryRenderedFeatures(e.point, { layers: ["zones-dot"] }).length) return;
-        const code = e.features?.[0]?.properties.code as string | undefined;
-        if (code) select.current({ kind, key: code });
-      });
+    map.on("style.load", () => {
+      addTwin(map, twin);
+      map.addControl(deck);
+      setScene({ map, deck });
+    });
+    for (const layer of ["links-hit", "zones-dot"]) {
+      map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
     }
-    return () => { setMap(null); view.remove(); };
+    // One click, one thing: people lie on top of zones, and zones on top of the links that meet in them.
+    map.on("click", ({ point }) => {
+      const { onSelect: select, crowd: people } = live.current;
+      const head = deck.pickObject({ x: point.x, y: point.y, radius: 9, layerIds: ["heads"] })?.object as Head | undefined;
+      if (head && people) return select({ kind: "agent", key: people.agents[head.agent]!.id });
+      const codeIn = (id: string) => (map.getLayoutProperty(id, "visibility") === "none" ? undefined : (map.queryRenderedFeatures(point, { layers: [id] })[0]?.properties.code as string | undefined));
+      const zone = codeIn("zones-dot");
+      if (zone) return select({ kind: "zone", key: zone });
+      const link = codeIn("links-hit");
+      if (link) select({ kind: "link", key: link });
+    });
+    return () => { setScene(null); map.remove(); };
   }, [twin]);
 
   useEffect(() => {
-    if (!map) return;
+    if (!scene) return;
+    const { map } = scene;
     const pick = (kind: string) => ["==", ["get", "code"], selection?.kind === kind ? selection.key : ""] as unknown as ExpressionSpecification;
     map.setFilter("links-selected", pick("link"));
     map.setFilter("zones-selected", pick("zone"));
     const link = selection?.kind === "link" && twin.links.find((l) => l.code === selection.key);
-    const at = selection?.kind === "zone" ? twin.zones.find((z) => z.code === selection.key)?.at : selection?.kind === "anomaly" ? twin.anomalies.find((a) => a.id === selection.key)?.at : link ? link.line[Math.floor(link.line.length / 2)] : undefined;
+    const at = selection?.kind === "zone" ? twin.zones.find((z) => z.code === selection.key)?.at : selection?.kind === "anomaly" ? anomalies.find((a) => a.id === selection.key)?.at : link ? link.line[Math.floor(link.line.length / 2)] : undefined;
     if (at && !map.getBounds().contains(at as [number, number])) map.easeTo({ center: at as [number, number], duration: 700 });
-  }, [map, selection, twin]);
+  }, [scene, selection, twin, anomalies]);
 
   useEffect(() => {
-    if (!map) return;
-    const show = (ids: string[], on: boolean) => ids.forEach((id) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
+    if (!scene) return;
+    const show = (ids: string[], on: boolean) => ids.forEach((id) => scene.map.setLayoutProperty(id, "visibility", on ? "visible" : "none"));
     show(["links-glow", "links-selected", "links-line", "links-hit"], layers.links);
     show(["zones-dot", "zones-selected"], layers.zones);
     show(["chargers"], layers.chargers);
-  }, [map, layers]);
+  }, [scene, layers]);
 
   useEffect(() => {
-    if (!map || !layers.anomalies) return;
-    const markers = twin.anomalies.map((a) => {
+    if (!scene || !layers.anomalies) return;
+    const markers = anomalies.map((a) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "beacon";
       button.setAttribute("aria-label", `${a.observed}, ${a.time}`);
       button.setAttribute("aria-pressed", String(selection?.kind === "anomaly" && selection.key === a.id));
-      button.addEventListener("click", (e) => { e.stopPropagation(); select.current({ kind: "anomaly", key: a.id }); });
-      return new maplibregl.Marker({ element: button }).setLngLat(a.at as [number, number]).addTo(map);
+      button.addEventListener("click", (e) => { e.stopPropagation(); live.current.onSelect({ kind: "anomaly", key: a.id }); });
+      return new maplibregl.Marker({ element: button }).setLngLat(a.at as [number, number]).addTo(scene.map);
     });
     return () => markers.forEach((m) => m.remove());
-  }, [map, twin, layers.anomalies, selection]);
+  }, [scene, anomalies, layers.anomalies, selection]);
 
-  return <div ref={box} className="absolute inset-0 size-full" />;
+  const chosen = selection?.kind === "agent" && crowd ? crowd.indexOf(selection.key) : -1;
+  const chosenPaths = useMemo(() => (crowd && chosen >= 0 ? crowd.paths.filter((p) => p.agent === chosen) : []), [crowd, chosen]);
+
+  // Everything that moves. The clock calls this with every frame, without a render.
+  useEffect(() => {
+    if (!scene) return;
+    if (!crowd) { scene.deck.setProps({ layers: [] }); return; }
+    return clock.onFrame((minute) => {
+      const heads = layers.people ? crowd.heads(minute, colorBy) : [];
+      const parts: Layer[] = [];
+      if (layers.flows) parts.push(new ArcLayer<Flow>({
+        id: "flows", data: crowd.flows[Math.min(23, Math.floor(minute / 60))]!.slice(0, MOST_FLOWS), pickable: true, greatCircle: false, widthUnits: "pixels", getHeight: 0.45,
+        getSourcePosition: (f) => [...twin.zones[f.from]!.at] as [number, number], getTargetPosition: (f) => [...twin.zones[f.to]!.at] as [number, number],
+        // From dim to bright: the direction can be read without arrowheads.
+        getSourceColor: [0, 240, 255, 35], getTargetColor: [0, 240, 255, 220], getWidth: (f) => 1 + 1.3 * Math.sqrt(f.trips), getTilt: (f) => (f.from < f.to ? 14 : -14),
+      }));
+      if (layers.people) for (const wave of crowd.wavesAt(minute, TRAIL)) parts.push(new TripsLayer<TripPath>({
+        id: `trails-${wave.id}`, data: wave.paths, positionFormat: "XY", getPath: (p) => p.path, getTimestamps: (p) => p.times, currentTime: minute, trailLength: TRAIL, fadeTrail: true,
+        getColor: (p) => crowd.colorOf(p.agent, p.mode, p.times.at(-1)!, colorBy), updateTriggers: { getColor: colorBy }, widthUnits: "pixels", getWidth: 3, capRounded: true, jointRounded: true, opacity: 0.75,
+      }));
+      if (chosen >= 0) {
+        parts.push(new PathLayer<TripPath>({ id: "chosen-day", data: chosenPaths, positionFormat: "XY", getPath: (p) => p.path, getColor: [255, 255, 255, 170], widthUnits: "pixels", getWidth: 2, capRounded: true, jointRounded: true }));
+        parts.push(new ScatterplotLayer<{ at: readonly [number, number] }>({
+          id: "chosen", data: [{ at: crowd.at(chosen, minute).at }], getPosition: (d) => [...d.at] as [number, number], radiusUnits: "pixels", getRadius: 11, filled: false, stroked: true, lineWidthUnits: "pixels", getLineWidth: 2, getLineColor: [255, 255, 255, 255], updateTriggers: { getPosition: minute },
+        }));
+      }
+      const dots = { data: heads, getPosition: (h: Head) => [...h.at] as [number, number], radiusUnits: "pixels" as const };
+      parts.push(new ScatterplotLayer<Head>({ ...dots, id: "halos", getRadius: 9, getFillColor: (h) => [...h.color, 46] as Rgba }));
+      parts.push(new ScatterplotLayer<Head>({ ...dots, id: "heads", pickable: true, getRadius: 3.4, getFillColor: (h) => [...h.color, 255] as Rgba }));
+      scene.deck.setProps({ layers: parts });
+    });
+  }, [scene, crowd, clock, layers.people, layers.flows, colorBy, chosen, chosenPaths, twin]);
+
+  // Its own stacking context: MapLibre gives the drawing of deck.gl a z-index, which would lift it over the panels.
+  return <div className="absolute inset-0 isolate z-0"><div ref={box} className="size-full" /></div>;
 }

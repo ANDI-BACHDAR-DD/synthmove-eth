@@ -2,7 +2,13 @@
 
 A digital twin with people who do not exist. It generates one day in the life of 1,500 synthetic residents and visitors of Zurich, and of 1,500 in Yogyakarta, on a real multimodal network: rail, trams and buses, cars, motorbikes, bicycles and feet. The aim is to test infrastructure without following anyone.
 
-**Status: phase 1 of 4.** The network, the population model, the database and the command view are in place. Next come the animated 3D map with an interactive generator (phase 2), the fidelity and privacy audit with an anomaly detector (phase 3), and closing links and siting chargers (phase 4).
+**Status: phase 2 of 4.** The network, the population model, the animated 3D map and the interactive generator are in place. Next come the fidelity and privacy audit with an anomaly detector (phase 3), and closing links and siting chargers (phase 4).
+
+**Try this** on the live site, no sign-up needed:
+- Press "Open the live demo". The day starts at 07:00. Switch to 60× to see it pass in 24 seconds, or drag over the chart.
+- Tick "Flows" to see where the trips of the hour lead. Point at an arc for its number.
+- Colour people by battery. Click a moving green, amber or red dot: its day, its route and its battery open beside the map.
+- Press "Synthesize", set the electric share to 80%, and compare the new city with the one before. Save it if you want to keep it.
 
 **Live:** https://synthmove-eth.vercel.app
 
@@ -21,7 +27,9 @@ flowchart LR
   T --> A[Six injected anomalies]
   A --> B[Batteries and charging]
   B -->|seeder| P[(PostgreSQL + PostGIS<br/>row-level security)]
-  P --> C[Command view]
+  P --> C[Command view<br/>MapLibre and deck.gl]
+  G[Generator: the same code<br/>in a web worker] --> C
+  G -->|only the settings| V[Server makes them again] --> P
 ```
 
 ## The model
@@ -45,6 +53,14 @@ Drivers plug in below 35% at stops of more than 30 minutes where a charger is, a
 **Anomalies.** Two of each kind per city, really present in the data and described by numbers calculated from it: positions that jump faster than 140 km/h, at least 15 people slowed by more than 60% on one link, and drives of more than 2.5 times the shortest path.
 
 Everything is drawn from seeds. The same parameters give the same people, minute by minute.
+
+## The map and the generator
+
+- **People** are drawn with deck.gl over MapLibre: a `TripsLayer` for the trails of the last seven minutes, an `ArcLayer` for the 70 largest flows of the hour, and dots that can be clicked. Trips are grouped by half hours, and only groups with someone on their way are drawn.
+- **Time** is kept outside React. A frame redraws the map and nothing else, the panels follow eight times a second. At 1× a minute passes every second, at 10× ten, at 60× an hour.
+- **The generator** runs in a web worker. Between 100 and 2,500 people, ρ and γ from 0.1 to 0.9, 10 to 80% electric cars, up to 60% visitors. Adding people keeps the ones who were there before.
+- **Saved populations are the server's.** The browser sends the settings and never the people. The server makes them again from the same code and seed, so a saved run is always what its settings give. A test compares both.
+- **Without WebGL** there is a flat plan on which people move as well.
 
 ## The samples
 
@@ -89,6 +105,7 @@ The server connects as `synthmove_app` and switches to `synthmove_member` for ea
 | Carto Dark Matter | An obsidian style on [OpenFreeMap](https://openfreemap.org) tiles | No key, no limits on use |
 | 1,200 agents per city | 1,500 | The later request |
 | Rail, e-bike, EV, walk | Combustion cars as well, motorbikes in Yogyakarta | An EV share needs cars that are not electric |
+| `@deck.gl/react` | deck.gl's own overlay for MapLibre | MapLibre keeps the map, and one component less has to match versions |
 | `is_severed` set by a click | Read-only for members | One visitor must not cut the bridge for everyone. Experiments will belong to their run |
 
 ## Run it yourself

@@ -1,8 +1,11 @@
 import { chainage, lerp, pointAlong, type LngLat } from "../geo";
 import type { NetworkLink } from "../network/types";
-import type { Agent } from "./types";
+import type { Agent, Mode } from "./types";
 
 type Shape = { line: LngLat[]; along: number[] };
+
+/** A trip as one line with a time at every corner, for drawing it as a moving trail. */
+export type TripPath = { agent: number; trip: number; mode: Mode; /** lng, lat, lng, lat, ... */ path: Float64Array; times: Float32Array };
 
 /** Where everyone is at a minute of the day. Lines are measured once and shared by all agents. */
 export class Playback {
@@ -36,5 +39,25 @@ export class Playback {
     }
     const end = links.length ? this.#shape(links.at(-1)!).line.at(-1)! : first;
     return { at: lerp(end, place(next + 1), f), moving: true, trip: next };
+  }
+  /** Every trip of a population. Between two times of a trip the corners are timed by distance, which is how `at` moves people too. */
+  paths(agents: readonly Agent[]): TripPath[] {
+    return agents.flatMap((agent, index) => agent.trips.map((trip, t): TripPath => {
+      const [from, to] = [agent.stops[t]!, agent.stops[t + 1]!];
+      const path = [from[0], from[1]];
+      const times = [trip.times[0]!];
+      trip.links.forEach((seq, i) => {
+        const { line, along } = this.#shape(seq);
+        const [start, end] = [trip.times[i + 1]!, trip.times[i + 2]!];
+        // A link begins where the one before it ended.
+        for (let k = i ? 1 : 0; k < line.length; k++) {
+          path.push(line[k]![0], line[k]![1]);
+          times.push(start + (along[k]! / along.at(-1)!) * (end - start));
+        }
+      });
+      path.push(to[0], to[1]);
+      times.push(trip.times.at(-1)!);
+      return { agent: index, trip: t, mode: trip.links.length ? agent.mode : "WALK", path: Float64Array.from(path), times: Float32Array.from(times) };
+    }));
   }
 }

@@ -7,7 +7,10 @@ import { cityId, ensureSamples, sampleRunId } from "@/lib/demo/seed";
 import { buildSample, DATASET_VERSION } from "@/lib/demo/sample";
 import { NETWORKS } from "@/lib/network";
 import { CITIES } from "@/lib/network/types";
+import { synthesize } from "@/lib/mobility/population";
+import { defaultSettings, toParams } from "@/lib/mobility/settings";
 import { rateLimit } from "@/lib/rate-limit";
+import { agentsOf, createRun, listRuns, MOST_RUNS, removeRun } from "@/lib/runs";
 import { loadTwin } from "@/lib/twin";
 import { admin, CHECK, DENIED, failsWith, signUp } from "./support/fixtures";
 
@@ -126,6 +129,38 @@ describe("row-level security", () => {
     for (const role of ["anon", "authenticated"]) {
       expect(await failsWith(admin.begin(async (tx) => { await tx.unsafe(`set local role ${role}`); await tx`select * from synthmove.cities`; }))).toBe(DENIED);
     }
+  });
+});
+
+describe("saved populations", () => {
+  const settings = { ...defaultSettings("JOG"), agents: 200, seed: "mine" };
+
+  it("hold exactly the people the browser made from the same settings", async () => {
+    const id = await createRun(anna, "JOG", "Fewer people", settings);
+    expect(await agentsOf(anna, id)).toEqual(JSON.parse(JSON.stringify(synthesize(NETWORKS.JOG, toParams("JOG", settings)))));
+    const twin = (await loadTwin(anna, "JOG", id))!;
+    expect(twin.run).toMatchObject({ id, name: "Fewer people", agentCount: 200, isSample: false, seed: "mine" });
+    expect(twin.anomalies).toEqual([]);
+  });
+
+  it("are seen, opened and deleted by their owner alone", async () => {
+    const id = await createRun(visit("owner"), "JOG", "Of a visitor", settings);
+    expect((await listRuns(visit("owner"), "JOG")).map((r) => r.id)).toEqual([id]);
+    expect(await listRuns(visit("owner"), "ZRH")).toEqual([]);
+    for (const other of [visit("two"), budi]) {
+      expect(await agentsOf(other, id)).toBeNull();
+      expect(await removeRun(other, id)).toBe(false);
+      // Someone else's address leads to the sample, not to an error and not to the run.
+      expect((await loadTwin(other, "JOG", id))!.run.isSample).toBe(true);
+    }
+    expect(await removeRun(visit("owner"), id)).toBe(true);
+    expect(await removeRun(anna, sampleRunId("JOG"))).toBe(false);
+  });
+
+  it("are limited in number", async () => {
+    const actor = visit("collector");
+    for (let i = 0; i < MOST_RUNS; i++) await createRun(actor, "ZRH", `Run ${i}`, { ...defaultSettings("ZRH"), agents: 100 });
+    await expect(createRun(actor, "JOG", "One more", settings)).rejects.toMatchObject({ status: 409 });
   });
 });
 

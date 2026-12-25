@@ -73,6 +73,12 @@
 .day-range::-webkit-slider-thumb { appearance: none; width: 28px; height: 100%; }
 .day-range::-moz-range-thumb { width: 28px; height: 100%; border: 0; background: transparent; }
 
+.slider { appearance: none; height: 28px; background: transparent; }
+.slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--color-flow) var(--filled), rgb(255 255 255 / 0.16) var(--filled)); }
+.slider::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--color-flow) var(--filled), rgb(255 255 255 / 0.16) var(--filled)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--color-ink); border: 4px solid var(--color-obsidian); box-shadow: 0 0 0 1.5px var(--color-flow); }
+.slider::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--color-ink); border: 4px solid var(--color-obsidian); box-shadow: 0 0 0 1.5px var(--color-flow); }
+
 .maplibregl-ctrl-attrib.maplibregl-compact { background: rgb(9 11 17 / 0.8) !important; color: var(--color-muted) !important; }
 /* Clear of the panels. */
 .maplibregl-ctrl-bottom-right { bottom: 46dvh !important; }
