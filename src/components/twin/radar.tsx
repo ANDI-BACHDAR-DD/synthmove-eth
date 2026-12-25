@@ -58,7 +58,7 @@ export function Radar({ work, truths, open, onOpen, onJump, canShow, onShow }: {
         In {formatNumber(pings)} phone reports of {formatNumber(trips)} trips, one every 30 seconds and about {NOISE_M} m off.{" "}
         {truths.length ? `${result.hidden} were hidden here: ${result.missed ? `it found ${result.found}, missed ${result.missed}` : "it found them all"} and raised ${number(result.falseAlarms, "false alarm", "false alarms")}.` : "Nothing was hidden in this population."}
       </p>
-      <ul className="mt-3 -mx-2">
+      {findings.length > 0 && <ul className="mt-3 -mx-2">
         {findings.map((f) => {
           const isOpen = open === f.id;
           return (
@@ -83,7 +83,7 @@ export function Radar({ work, truths, open, onOpen, onJump, canShow, onShow }: {
             </li>
           );
         })}
-      </ul>
+      </ul>}
       {missed.length > 0 && (
         <>
           <h3 className="mt-4 font-medium">Missed</h3>
@@ -92,7 +92,7 @@ export function Radar({ work, truths, open, onOpen, onJump, canShow, onShow }: {
           </ul>
         </>
       )}
-      <p className="mt-4 text-sm text-muted">Select an anomaly, or a person, link or zone on the map.</p>
+      <p className="mt-4 text-sm text-muted">Select {findings.length ? "an anomaly, or " : ""}a person, link or zone on the map.</p>
     </>
   );
 }
