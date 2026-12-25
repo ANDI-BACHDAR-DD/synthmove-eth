@@ -232,6 +232,8 @@ npm run network               # rebuild the graph from data/ and the definitions
 
 Streets, rails and bridges: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0, through [routing.openstreetmap.de](https://routing.openstreetmap.de), [BRouter](https://brouter.de) and [Transitous](https://transitous.org). Heights: EU-DEM (Copernicus) and SRTM (NASA), through [Open Topo Data](https://www.opentopodata.org). Base map and buildings: [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org), data from OpenStreetMap. Relief: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS.
 
-## Author
+## Author and use of AI
 
 [Andi Bachdar DD](https://andi-bachdar-dd.vercel.app), on [LinkedIn](https://www.linkedin.com/in/andi-bachdar-dd-62084a380). [ChronoMove](https://github.com/ANDI-BACHDAR-DD/chronomove-mie) is the sister project: it restores and protects single trajectories, this one makes whole populations.
+
+Andi Bachdar DD defined the research questions, the specification and the scope, and is responsible for the results. The code was written with an AI coding assistant (Claude), checked with 119 automated tests and compared with published statistics.
