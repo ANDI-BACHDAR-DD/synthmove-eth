@@ -59,7 +59,7 @@ export function CommandView({ twin, person }: { twin: Twin; person: { name: stri
       <main className="relative h-dvh overflow-hidden">
         <h1 className="sr-only">{twin.name} digital twin</h1>
         {drawable && <TwinMap twin={twin} selection={selection} onSelect={pick} layers={layers} />}
-        {drawable === false && <Plan twin={twin} active={link?.code} />}
+        {drawable === false && <Plan twin={twin} selection={selection} onSelect={pick} layers={layers} />}
 
         <header className="glass absolute inset-x-3 top-3 z-10 flex h-13 items-center gap-3 rounded-xl px-3 lg:inset-x-4 lg:top-4">
           <Logo short />
