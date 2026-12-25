@@ -9,6 +9,6 @@ export const Logo = ({ className, short }: { className?: string; short?: boolean
       <path d="m20.500 14.500 5.500-6.500" fill="none" stroke="var(--color-alert)" strokeWidth="2.8" strokeLinecap="round" />
       <circle cx="6" cy="23" r="2.800" fill="currentColor" /><circle cx="26" cy="8" r="2.800" fill="currentColor" />
     </svg>
-    <span className={cn(short && "max-sm:sr-only")}>SynthMove-ETH</span>
+    <span className={cn("whitespace-nowrap", short && "max-sm:sr-only lg:max-xl:sr-only")}>SynthMove-ETH</span>
   </Link>
 );
