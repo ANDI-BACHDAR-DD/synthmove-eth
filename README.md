@@ -70,7 +70,7 @@ Everything is drawn from seeds. The same parameters give the same people, minute
 
 ## Fidelity
 
-**Against published statistics.** A distribution passes up to a Jensen-Shannon divergence of 0.05 bit, an average within 15%. Both limits were set before the first comparison. Only residents are compared.
+**Against published statistics.** A distribution passes up to a Jensen-Shannon divergence of 0.05 bit, an average within 15%. Both limits were set before the first comparison. Visitors count only where a row says so.
 
 | Zurich | The twin | Published | Source | Result |
 |---|---|---|---|---|
