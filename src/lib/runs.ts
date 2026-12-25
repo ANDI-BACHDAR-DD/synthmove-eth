@@ -4,6 +4,7 @@ import { asUser, idOf, sessionOf, type Actor } from "./db/client";
 import { cities, simulationRuns } from "./db/schema";
 import { cityId } from "./demo/seed";
 import { AppError } from "./errors";
+import { auditPopulation, metricsOf } from "./fidelity/audit";
 import { createGenerator, synthesize } from "./mobility/population";
 import { toParams, type Settings } from "./mobility/settings";
 import { summarize } from "./mobility/summary";
@@ -18,14 +19,15 @@ export async function createRun(actor: Actor, city: City, name: string, settings
   const network = NETWORKS[city];
   const generator = createGenerator(network);
   const agents = synthesize(network, toParams(city, settings), generator);
+  const metrics = metricsOf(auditPopulation(city, agents, settings, false));
   const id = randomUUID();
   await asUser(actor, async (tx) => {
     const [own] = await tx.select({ n: count() }).from(simulationRuns).where(eq(simulationRuns.isSample, false));
     if (own!.n >= MOST_RUNS) throw new AppError(409, "TOO_MANY_RUNS", `You can keep ${MOST_RUNS} populations. Delete one first.`);
     // Named columns: a member may not write is_sample, not even its default.
-    await tx.execute(sql`insert into synthmove.simulation_runs (id, owner_id, city_id, name, agent_count, rho_param, gamma_param, ev_share_pct, visitor_share_pct, seed, summary, trajectories_sample, session_key)
+    await tx.execute(sql`insert into synthmove.simulation_runs (id, owner_id, city_id, name, agent_count, rho_param, gamma_param, ev_share_pct, visitor_share_pct, seed, summary, fidelity_metrics, trajectories_sample, session_key)
       values (${id}, ${idOf(actor)}, ${cityId(city)}, ${name}, ${settings.agents}, ${settings.rho}, ${settings.gamma}, ${settings.evSharePct}, ${settings.visitorSharePct}, ${settings.seed},
-        ${JSON.stringify(summarize(agents, generator))}::jsonb, ${JSON.stringify(agents)}::jsonb, ${sessionOf(actor)})`);
+        ${JSON.stringify(summarize(agents, generator))}::jsonb, ${JSON.stringify(metrics)}::jsonb, ${JSON.stringify(agents)}::jsonb, ${sessionOf(actor)})`);
   });
   return id;
 }

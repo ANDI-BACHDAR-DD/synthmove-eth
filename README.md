@@ -2,12 +2,16 @@
 
 A digital twin with people who do not exist. It generates one day in the life of 1,500 synthetic residents and visitors of Zurich, and of 1,500 in Yogyakarta, on a real multimodal network: rail, trams and buses, cars, motorbikes, bicycles and feet. The aim is to test infrastructure without following anyone.
 
-**Status: phase 2 of 4.** The network, the population model, the animated 3D map and the interactive generator are in place. Next come the fidelity and privacy audit with an anomaly detector (phase 3), and closing links and siting chargers (phase 4).
+**Status: phase 3 of 4.** The network, the population model, the animated 3D map, the generator, the fidelity and privacy audit and the anomaly radar are in place. Next comes closing links and siting chargers (phase 4).
+
+**The main result so far is a negative one.** The model reproduces the mode shares it was fitted to, and fails all five independent checks against published statistics of Zurich. It sends 51% of workers to the city centre, where 15% work. See [Fidelity](#fidelity).
 
 **Try this** on the live site, no sign-up needed:
 - Press "Open the live demo". The day starts at 07:00. Switch to 60× to see it pass in 24 seconds, or drag over the chart.
 - Tick "Flows" to see where the trips of the hour lead. Point at an arc for its number.
 - Colour people by battery. Click a moving green, amber or red dot: its day, its route and its battery open beside the map.
+- Press "Open the fidelity lab" to see what the model gets right and wrong. Copy the scorecard as a LaTeX table.
+- Open an anomaly in the list on the right: its speeds, its positions, and in red what the phone reported.
 - Press "Synthesize", set the electric share to 80%, and compare the new city with the one before. Save it if you want to keep it.
 
 **Live:** https://synthmove-eth.vercel.app
@@ -26,6 +30,9 @@ flowchart LR
   M --> T[Trips as lists of links<br/>with times]
   T --> A[Six injected anomalies]
   A --> B[Batteries and charging]
+  B --> F[Fidelity lab<br/>JSD, Wasserstein, nearest neighbours]
+  S[Published statistics<br/>of Zurich] --> F
+  B --> D[Radar<br/>noisy phone reports only]
   B -->|seeder| P[(PostgreSQL + PostGIS<br/>row-level security)]
   P --> C[Command view<br/>MapLibre and deck.gl]
   G[Generator: the same code<br/>in a web worker] --> C
@@ -48,11 +55,36 @@ and otherwise returns to a known place, in proportion to how often they were the
 
 $$E = 0.165\,d_{\text{km}} + \begin{cases} m g \Delta h / 0.9 & \Delta h > 0 \\ 0.6\, m g \Delta h & \Delta h < 0 \end{cases} \quad [\text{kWh}],\qquad m = 1900\ \text{kg}$$
 
-Drivers plug in below 35% at stops of more than 30 minutes where a charger is, and at home if they have one.
+Drivers plug in below 35% at stops of more than 30 minutes where a charger is. Those with a charger at home plug in there below a level of their own, between 35 and 70%. Every car lives its day 40 to 100 times before the day that is kept, so that nobody charges every night. Over many draws a city charges 83 to 87% of what it drives. The rest is charged by people who pass no charger on their usual day.
 
 **Anomalies.** Two of each kind per city, really present in the data and described by numbers calculated from it: positions that jump faster than 140 km/h, at least 15 people slowed by more than 60% on one link, and drives of more than 2.5 times the shortest path.
 
 Everything is drawn from seeds. The same parameters give the same people, minute by minute.
+
+## Fidelity
+
+**Against published statistics.** A distribution passes up to a Jensen-Shannon divergence of 0.05 bit, an average within 15%. Both limits were set before the first comparison. Only residents are compared.
+
+| Zurich | The twin | Published | Result |
+|---|---|---|---|
+| Car trips up to 5 km: under 1, 1 to 3, 3 to 5 km | 2, 38, 60% | 12, 57, 31% ([Städtevergleich 2021](https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2023/staedtevergleich-mobilitaet-2021/staedtevergleich-mobilitaet-2021.pdf), table 4) | JSD 0.075, fails |
+| Residents who work in Kreis 1, Enge, Altstetten, Escher Wyss, elsewhere | 51, 11, 0, 19, 19% | 15, 7, 7, 7, 64% ([Statistik Stadt Zürich, 2020](https://www.stadt-zuerich.ch/artikel/de/statistik-und-daten/wandel-der-pendlermobilitaet-mehr-zupendelnde-mehr-oev.html)) | JSD 0.224, fails |
+| To work by tram and bus, bicycle, on foot, other | 19, 9, 29, 43% | 50, 20, 12, 18% (same) | JSD 0.131, fails |
+| Way to work, mean | 23.8 min | 29 min (same) | fails |
+| Trips per person who goes out | 2.63 | 3.24 (2.69 per resident, 83% go out) | fails |
+| Main mode of all trips | | | JSD 0.000, fitted, so no evidence |
+
+The likely cause is the assumed weight of the zones: too many workplaces in the centre, none in Altstetten, no short trips within a neighbourhood. They have not been adjusted since, because a number that was used to tune a model no longer tests it. For **Yogyakarta** no open survey with comparable numbers was found. That city is not validated.
+
+**Against the reference population.** For any other population the lab compares radius of gyration, jump length and origin-destination matrix with the built-in one, by Jensen-Shannon divergence and Wasserstein-1 distance. Two draws of the same city differ too, so eight redraws give the bound that a redraw stays below in 99% of cases. Vuong's test compares a power law with an exponential for jumps above 1 km. The exponential wins clearly: this is not a Lévy flight, and one city is too small to show one.
+
+**Privacy.** Each day gets the distance to the most similar day of the reference: the larger of the Hausdorff distances between their stops and between their routes. People on one network resemble each other anyway, so the share of near twins is compared with the share within the reference, and the excess is scaled as in [Anonymeter (Giomi et al., 2023)](https://doi.org/10.56553/popets-2023-0055). A population from the same seed is caught as 1,498 copies out of 1,500. No real person's movements went into the model, so this demonstrates the instrument. It is no certificate under the GDPR or the Swiss FADP.
+
+## The anomaly radar
+
+The radar does not see the truth. It gets a phone report every 30 seconds, about 12 m off in each direction, and the times on each link. It applies three rules (faster than 140 km/h, at least 15 people more than 60% below free speed within 30 minutes, more than 2.5 times the shortest path) and an [isolation forest](https://doi.org/10.1109/ICDM.2008.17) that says how odd a trip is among all others.
+
+Over 24 populations with 144 hidden anomalies and 104,000 trips it found 133 and raised no false alarm. All it missed were detours just above the limit: reports every 30 seconds cut corners, so the way looks shorter. In the Yogyakarta sample it misses two of six, and says so. Real data are messier, so read this as an upper bound.
 
 ## The map and the generator
 
@@ -72,6 +104,7 @@ Everything is drawn from seeds. The same parameters give the same people, minute
 | Way to work or study, mean | 23.4 min | 18.0 min |
 | Radius of gyration over stops, mean | 1.52 km | 2.71 km |
 | Electric cars | 169 | 66 |
+| Energy driven, charged | 335, 358 kWh | 240, 155 kWh |
 
 These describe the simulation. They are not findings about either city.
 
@@ -81,14 +114,14 @@ These describe the simulation. They are not findings about either city.
 - **Zone weights and charging power are invented.** The chargers are not an inventory of real stations.
 - **Mode shares.** Zurich: car 28.5%, public transport 33%, bicycle 9%, on foot 29.5% (City of Zurich, Swiss microcensus 2021). Yogyakarta: from persons counted at four crossings ([Risdiyanto et al., 2021](https://e-journal.janabadra.ac.id/index.php/TS/article/download/1365/926)), with 12% on foot and more buses and bicycles assumed.
 - **CO₂ counts driving only.** Cars and motorbikes per vehicle: 138 g/km in Zurich (new cars, 2019), 246 and 86 g/km in Yogyakarta (WRI Indonesia, 2020). Electricity: 110 g/kWh in Switzerland, 870 g/kWh on the Java-Madura-Bali grid. The two cities use different sources, so compare them with care.
-- **No real trajectories are used.** The fidelity audit of phase 3 needs a reference to compare with, and that has to be chosen openly.
+- **No real trajectories are used.** What can be compared with the real city is limited to published shares and averages.
 
 ## The database
 
 | Table | What it holds |
 |---|---|
 | `cities`, `network_links`, `activity_zones` | The twin itself. Everyone signed in reads it, only the seeder writes it |
-| `simulation_runs` | Parameters, seed, summary and the whole population as JSON |
+| `simulation_runs` | Parameters, seed, summary, fidelity metrics and the whole population as JSON |
 | `trajectory_anomalies` | What was injected or found, with a point |
 
 A trajectory is a list of links with times, not of coordinates. That keeps 1,500 days at about 0.6 MB, and lets a path be routed again when a link closes.
@@ -106,6 +139,8 @@ The server connects as `synthmove_app` and switches to `synthmove_member` for ea
 | 1,200 agents per city | 1,500 | The later request |
 | Rail, e-bike, EV, walk | Combustion cars as well, motorbikes in Yogyakarta | An EV share needs cars that are not electric |
 | `@deck.gl/react` | deck.gl's own overlay for MapLibre | MapLibre keeps the map, and one component less has to match versions |
+| GDPR / FADP certificate | An audit against the reference population, without a certificate | Nothing in the model comes from a real person, so there is nothing to certify |
+| Fidelity against empirical trajectories | Against published statistics, for Zurich only | No open trajectories of either city were used |
 | `is_severed` set by a click | Read-only for members | One visitor must not cut the bridge for everyone. Experiments will belong to their run |
 
 ## Run it yourself

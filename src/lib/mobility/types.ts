@@ -30,7 +30,7 @@ export type Agent = {
   mode: Mode;
   stops: Stop[];
   trips: Trip[];
-  ev?: { kwh: number; socStart: number; homeCharger: boolean };
+  ev?: { kwh: number; socStart: number; homeCharger: boolean; /** With a charger at home: the charge below which the car is plugged in overnight. */ plugBelow: number };
   charges?: Charge[];
   /** What the phone reported instead of the true position: [minute, lng, lat]. Only for injected spoofing. */
   gps?: [number, number, number][];

@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from "react";
-import type { Twin, TwinAnomaly } from "@/lib/twin";
+import type { Twin } from "@/lib/twin";
 import { LINK_STYLE } from "../mode-style";
 import type { DayClock } from "./clock";
 import type { Crowd } from "./crowd";
-import type { ColorBy, Layers, Selection } from "./selection";
+import type { Beacon, ColorBy, Layers, Selection } from "./selection";
 
-type Props = { twin: Twin; anomalies: readonly TwinAnomaly[]; crowd: Crowd | null; clock: DayClock; selection: Selection; onSelect: (s: Selection) => void; layers: Layers; colorBy: ColorBy };
+type Props = { twin: Twin; anomalies: readonly Beacon[]; crowd: Crowd | null; clock: DayClock; selection: Selection; onSelect: (s: Selection) => void; layers: Layers; colorBy: ColorBy };
 
 /** The twin without WebGL: a flat drawing with the same layers, where people move too and everything can still be selected. */
 export function Plan({ twin, anomalies, crowd, clock, selection, onSelect, layers, colorBy }: Props) {
@@ -43,6 +43,7 @@ export function Plan({ twin, anomalies, crowd, clock, selection, onSelect, layer
         const { id } = crowd.agents[h.agent]!;
         return <g key={id} onClick={() => onSelect({ kind: "agent", key: id })}><circle cx={cx} cy={cy} r="7" fill={`rgb(${h.color.join(" ")})`} fillOpacity="0.2" /><circle cx={cx} cy={cy} r="2.8" fill={`rgb(${h.color.join(" ")})`} stroke={active("agent", id) ? "#fff" : "none"} strokeWidth="2" /></g>;
       })}
+      {anomalies.filter((a) => active("anomaly", a.id) && a.track.length > 1).map((a) => <polyline key={a.id} points={a.track.map((p) => at(p).map((n) => n.toFixed(1)).join(",")).join(" ")} fill="none" stroke="#f43f5e" strokeWidth="2" pointerEvents="none" />)}
       {layers.anomalies && anomalies.map((a) => {
         const [cx, cy] = at(a.at);
         return <g key={a.id} onClick={() => onSelect({ kind: "anomaly", key: a.id })}><circle cx={cx} cy={cy} r="12" fill="#f43f5e" fillOpacity="0.22" /><circle cx={cx} cy={cy} r="5.500" fill={active("anomaly", a.id) ? "#fff" : "#f43f5e"} /></g>;

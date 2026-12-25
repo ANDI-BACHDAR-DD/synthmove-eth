@@ -10,11 +10,11 @@ import * as maplibregl from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Flow } from "@/lib/mobility/flows";
 import type { TripPath } from "@/lib/mobility/position";
-import type { Twin, TwinAnomaly } from "@/lib/twin";
+import type { Twin } from "@/lib/twin";
 import { LINK_STYLE } from "../mode-style";
 import type { DayClock } from "./clock";
 import type { Crowd, Head } from "./crowd";
-import type { ColorBy, Layers, Selection } from "./selection";
+import type { Beacon, ColorBy, Layers, Selection } from "./selection";
 
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
@@ -67,7 +67,7 @@ const TRAIL = 7;
 const MOST_FLOWS = 70;
 type Rgba = [number, number, number, number];
 
-type Props = { /** The city itself. A new object builds a new map. */ twin: Twin; anomalies: readonly TwinAnomaly[]; crowd: Crowd | null; clock: DayClock; selection: Selection; onSelect: (s: Selection) => void; layers: Layers; colorBy: ColorBy };
+type Props = { /** The city itself. A new object builds a new map. */ twin: Twin; anomalies: readonly Beacon[]; crowd: Crowd | null; clock: DayClock; selection: Selection; onSelect: (s: Selection) => void; layers: Layers; colorBy: ColorBy };
 
 export default function TwinMap({ twin, anomalies, crowd, clock, selection, onSelect, layers, colorBy }: Props) {
   const box = useRef<HTMLDivElement>(null);
@@ -142,7 +142,7 @@ export default function TwinMap({ twin, anomalies, crowd, clock, selection, onSe
       const button = document.createElement("button");
       button.type = "button";
       button.className = "beacon";
-      button.setAttribute("aria-label", `${a.observed}, ${a.time}`);
+      button.setAttribute("aria-label", a.label);
       button.setAttribute("aria-pressed", String(selection?.kind === "anomaly" && selection.key === a.id));
       button.addEventListener("click", (e) => { e.stopPropagation(); live.current.onSelect({ kind: "anomaly", key: a.id }); });
       return new maplibregl.Marker({ element: button }).setLngLat(a.at as [number, number]).addTo(scene.map);
@@ -152,6 +152,8 @@ export default function TwinMap({ twin, anomalies, crowd, clock, selection, onSe
 
   const chosen = selection?.kind === "agent" && crowd ? crowd.indexOf(selection.key) : -1;
   const chosenPaths = useMemo(() => (crowd && chosen >= 0 ? crowd.paths.filter((p) => p.agent === chosen) : []), [crowd, chosen]);
+
+  const track = selection?.kind === "anomaly" ? anomalies.find((a) => a.id === selection.key)?.track : undefined;
 
   // Everything that moves. The clock calls this with every frame, without a render.
   useEffect(() => {
@@ -176,12 +178,13 @@ export default function TwinMap({ twin, anomalies, crowd, clock, selection, onSe
           id: "chosen", data: [{ at: crowd.at(chosen, minute).at }], getPosition: (d) => [...d.at] as [number, number], radiusUnits: "pixels", getRadius: 11, filled: false, stroked: true, lineWidthUnits: "pixels", getLineWidth: 2, getLineColor: [255, 255, 255, 255], updateTriggers: { getPosition: minute },
         }));
       }
+      if (track && track.length > 1) parts.push(new PathLayer<{ path: [number, number][] }>({ id: "reported", data: [{ path: track.map((p) => [p[0], p[1]] as [number, number]) }], getPath: (d) => d.path, getColor: [244, 63, 94, 230], widthUnits: "pixels", getWidth: 2.5, capRounded: true, jointRounded: true }));
       const dots = { data: heads, getPosition: (h: Head) => [...h.at] as [number, number], radiusUnits: "pixels" as const };
       parts.push(new ScatterplotLayer<Head>({ ...dots, id: "halos", getRadius: 9, getFillColor: (h) => [...h.color, 46] as Rgba }));
       parts.push(new ScatterplotLayer<Head>({ ...dots, id: "heads", pickable: true, getRadius: 3.4, getFillColor: (h) => [...h.color, 255] as Rgba }));
       scene.deck.setProps({ layers: parts });
     });
-  }, [scene, crowd, clock, layers.people, layers.flows, colorBy, chosen, chosenPaths, twin]);
+  }, [scene, crowd, clock, layers.people, layers.flows, colorBy, chosen, chosenPaths, track, twin]);
 
   // Its own stacking context: MapLibre gives the drawing of deck.gl a z-index, which would lift it over the panels.
   return <div className="absolute inset-0 isolate z-0"><div ref={box} className="size-full" /></div>;

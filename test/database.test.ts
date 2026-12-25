@@ -5,6 +5,7 @@ import { asServer, asUser, type Actor } from "@/lib/db/client";
 import { cities, networkLinks, simulationRuns, trajectoryAnomalies } from "@/lib/db/schema";
 import { cityId, ensureSamples, sampleRunId } from "@/lib/demo/seed";
 import { buildSample, DATASET_VERSION } from "@/lib/demo/sample";
+import { auditPopulation, metricsOf } from "@/lib/fidelity/audit";
 import { NETWORKS } from "@/lib/network";
 import { CITIES } from "@/lib/network/types";
 import { synthesize } from "@/lib/mobility/population";
@@ -46,6 +47,7 @@ describe("the seeder", () => {
       expect(twin.links).toHaveLength(NETWORKS[city].links.length);
       expect(twin.zones).toHaveLength(NETWORKS[city].zones.length);
       expect(twin.anomalies).toHaveLength(6);
+      expect(twin.run.metrics).toMatchObject({ publishedTests: city === "ZRH" ? 5 : 0, copies: 0 });
       expect(twin.run.agentCount).toBe(1500);
       expect(twin.zones.some((z) => z.chargersKw > 0)).toBe(true);
     }
@@ -141,6 +143,7 @@ describe("saved populations", () => {
     const twin = (await loadTwin(anna, "JOG", id))!;
     expect(twin.run).toMatchObject({ id, name: "Fewer people", agentCount: 200, isSample: false, seed: "mine" });
     expect(twin.anomalies).toEqual([]);
+    expect(twin.run.metrics).toEqual(metricsOf(auditPopulation("JOG", (await agentsOf(anna, id))!, settings, false)));
   });
 
   it("are seen, opened and deleted by their owner alone", async () => {

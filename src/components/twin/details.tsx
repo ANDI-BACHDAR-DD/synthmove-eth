@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
-import type { TwinAnomaly, TwinLink, TwinZone } from "@/lib/twin";
-import { clock, type AnomalyType } from "@/lib/mobility/types";
+import type { TwinLink, TwinZone } from "@/lib/twin";
 import { formatNumber } from "@/lib/utils";
-import { LINK_STYLE, MODE_STYLE, ZONE_NAMES } from "../mode-style";
+import { LINK_STYLE, ZONE_NAMES } from "../mode-style";
 
-export const ANOMALY_NAMES: Record<AnomalyType, string> = { GPS_SPOOFING_JUMP: "Position jump", COLLECTIVE_BOTTLENECK: "Traffic bottleneck", ROUTE_DETOUR_ANOMALY: "Unexplained detour" };
 const ACCESS_NAMES = { MOTOR: "motor vehicles", TRANSIT: "public transport", BIKE: "bicycles", WALK: "pedestrians" } as const;
 
 export const Rows = ({ rows }: { rows: readonly (readonly [string, ReactNode])[] }) => (
@@ -30,11 +28,3 @@ export const ZoneDetails = ({ zone, total }: { zone: TwinZone; total: number }) 
     <Rows rows={[["Pull within its type", `${formatNumber((100 * zone.weight) / total)}%`], ["Public charging", zone.chargersKw ? `${zone.chargersKw} kW` : "None"], ["Position", place(zone.at)]]} />
   </>
 );
-
-export function AnomalyDetails({ anomaly: { details: d, at, agentCode } }: { anomaly: TwinAnomaly }) {
-  const rows: [string, ReactNode][] =
-    d.kind === "jump" ? [["Reported speed", `${d.speedKmh} km/h`], ["Jump", `${d.jumpKm} km in 30 s`], ["Travelling by", MODE_STYLE[d.mode].name]]
-    : d.kind === "bottleneck" ? [["People caught", d.agents], ["Speed lost", `${d.dropPct}%`], ["From", `${clock(d.fromMinute)} to ${clock(d.toMinute)}`]]
-    : [["Travelled", `${d.travelledKm} km`], ["Shortest way", `${d.shortestKm} km`], ["Travelling by", MODE_STYLE[d.mode].name]];
-  return <Rows rows={[[d.kind === "bottleneck" ? "Cluster" : "Agent", agentCode], ...rows, ["Position", place(at)]]} />;
-}

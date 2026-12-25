@@ -14,7 +14,7 @@ export async function loadTwin(actor: Actor, code: City, runId?: string) {
     // Without the trajectories: they are ten times the size of everything else here.
     const runs = await tx.select({
       id: simulationRuns.id, name: simulationRuns.name, agentCount: simulationRuns.agentCount, rho: simulationRuns.rhoParam, gamma: simulationRuns.gammaParam, evSharePct: simulationRuns.evSharePct,
-      visitorSharePct: simulationRuns.visitorSharePct, seed: simulationRuns.seed, isSample: simulationRuns.isSample, summary: simulationRuns.summary,
+      visitorSharePct: simulationRuns.visitorSharePct, seed: simulationRuns.seed, isSample: simulationRuns.isSample, summary: simulationRuns.summary, metrics: simulationRuns.fidelityMetrics,
     }).from(simulationRuns).where(and(eq(simulationRuns.cityId, city.id), runId ? or(eq(simulationRuns.id, runId), eq(simulationRuns.isSample, true)) : eq(simulationRuns.isSample, true)));
     const run = runs.find((r) => r.id === runId) ?? runs.find((r) => r.isSample);
     if (!run) return null;

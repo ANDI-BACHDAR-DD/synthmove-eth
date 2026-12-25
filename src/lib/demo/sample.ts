@@ -1,4 +1,4 @@
-import { applyEnergy } from "../mobility/energy";
+import { applyEnergy, settleBatteries } from "../mobility/energy";
 import { injectAnomalies } from "../mobility/anomalies";
 import { createGenerator, generatePopulation } from "../mobility/population";
 import { PROFILES } from "../mobility/profiles";
@@ -8,7 +8,7 @@ import { NETWORKS } from "../network";
 import type { City } from "../network/types";
 
 /** Raise it whenever the network, the engine or the profiles change what the samples hold. The seeder then replaces them. */
-export const DATASET_VERSION = 1;
+export const DATASET_VERSION = 2;
 
 export type Sample = { params: PopulationParams; agents: Agent[]; anomalies: Anomaly[]; summary: Summary };
 
@@ -18,6 +18,7 @@ export function buildSample(city: City): Sample {
   const generator = createGenerator(NETWORKS[city]);
   const agents = generatePopulation(NETWORKS[city], params, generator);
   const anomalies = injectAnomalies(agents, generator, params.seed);
+  settleBatteries(agents, generator);
   applyEnergy(agents, generator);
   return { params, agents, anomalies, summary: summarize(agents, generator) };
 }

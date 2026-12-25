@@ -6,8 +6,8 @@ import { Router } from "@/lib/mobility/graph";
 import { createGenerator, explorationProbability, generatePopulation, nextPlace, synthesize } from "@/lib/mobility/population";
 import { Playback } from "@/lib/mobility/position";
 import { PROFILES } from "@/lib/mobility/profiles";
+import { radiusOfGyration, summarize } from "@/lib/mobility/summary";
 import { seeded } from "@/lib/mobility/random";
-import { radiusOfGyration } from "@/lib/mobility/summary";
 import { clock, type PopulationParams } from "@/lib/mobility/types";
 import { NETWORKS } from "@/lib/network";
 import { CITIES } from "@/lib/network/types";
@@ -60,6 +60,21 @@ describe("exploration and preferential return", () => {
     const codes = new Set(generatePopulation(NETWORKS.ZRH, params(), closed).flatMap((a) => a.trips.flatMap((t) => t.links.map((l) => closed.router.link(l).code))));
     expect(codes.has("quaibruecke") || codes.has("weinberg-tunnel")).toBe(false);
     expect(codes.has("kaeferberg-line")).toBe(true);
+  });
+});
+
+describe.each(CITIES)("the batteries of %s", (city) => {
+  it("charge about as much as they drive, and never more in the long run", () => {
+    const generator = createGenerator(NETWORKS[city]);
+    let [driven, charged] = [0, 0];
+    for (let k = 0; k < 8; k++) {
+      const s = summarize(synthesize(NETWORKS[city], { city, ...PROFILES[city].defaults, agents: 2500, evShare: 0.8, seed: `balance-${k}` }, generator), generator);
+      driven += s.evKwh;
+      charged += s.chargedKwh;
+    }
+    // Some never meet a charger on their usual day and charge elsewhere, which this day does not show.
+    expect(charged / driven).toBeGreaterThan(0.7);
+    expect(charged / driven).toBeLessThan(1.05);
   });
 });
 

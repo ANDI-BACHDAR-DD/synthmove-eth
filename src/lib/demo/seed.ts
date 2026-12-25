@@ -4,6 +4,8 @@ import { CITY_NAMES } from "../city";
 import { asServer, type Tx } from "../db/client";
 import { lineString, point } from "../db/geo";
 import { cities, simulationRuns } from "../db/schema";
+import { auditPopulation, metricsOf } from "../fidelity/audit";
+import { defaultSettings } from "../mobility/settings";
 import { clock } from "../mobility/types";
 import { NETWORKS } from "../network";
 import { CITIES, type City } from "../network/types";
@@ -62,7 +64,7 @@ async function buildCity(tx: Tx, city: City) {
   const run = sampleRunId(city);
   await tx.insert(simulationRuns).values({
     id: run, cityId: id, name: `${CITY_NAMES[city]} reference population`, agentCount: agents.length, rhoParam: params.rho, gammaParam: params.gamma, evSharePct: Math.round(params.evShare * 100),
-    visitorSharePct: Math.round(params.visitorShare * 100), seed: params.seed, summary, trajectoriesSample: agents, isSample: true,
+    visitorSharePct: Math.round(params.visitorShare * 100), seed: params.seed, summary, fidelityMetrics: metricsOf(auditPopulation(city, agents, defaultSettings(city), true)), trajectoriesSample: agents, isSample: true,
   });
   await tx.execute(sql`insert into synthmove.trajectory_anomalies (run_id, agent_code, anomaly_type, severity, observed_value, detected_at_time, details, geom) values ${join(anomalies.map((a) =>
     sql`(${run}, ${a.agentCode}, ${a.type}, ${a.severity}, ${a.observedValue}, ${clock(a.minute)}, ${JSON.stringify(a.details)}::jsonb, ${point(a.at)})`))}`);

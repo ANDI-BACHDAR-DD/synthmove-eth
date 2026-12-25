@@ -7,9 +7,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CITY_NAMES, SLUGS } from "@/lib/city";
 import type { Settings } from "@/lib/mobility/settings";
+import { clock as time, type Agent } from "@/lib/mobility/types";
 import { CITIES } from "@/lib/network/types";
 import type { SavedRun } from "@/lib/runs";
-import type { Twin } from "@/lib/twin";
+import type { Twin, TwinAnomaly } from "@/lib/twin";
 import { cn } from "@/lib/utils";
 import { Logo } from "../logo";
 import { SignOut } from "../sign-out";
@@ -18,16 +19,18 @@ import { AgentDetails } from "./agent-details";
 import { DayClock } from "./clock";
 import { Crowd } from "./crowd";
 import { DayPanel } from "./day-panel";
-import { ANOMALY_NAMES, AnomalyDetails, LinkDetails, ZoneDetails } from "./details";
+import { LinkDetails, ZoneDetails } from "./details";
 import { Plan } from "./plan";
 import { PopulationPanel } from "./population-panel";
-import type { ColorBy, Layers, Selection } from "./selection";
+import { Radar } from "./radar";
+import type { Beacon, ColorBy, Layers, Selection } from "./selection";
 import type { Population } from "./synthesizer";
-import { useRunPeople } from "./use-people";
+import { useAudit, useRunPeople, useScan } from "./use-people";
 
+const FidelityLab = dynamic(() => import("../lab/fidelity-lab"), { ssr: false });
 const TwinMap = dynamic(() => import("./twin-map"), { ssr: false });
 const SPRING = { type: "spring", stiffness: 320, damping: 28 } as const;
-const SEVERITY = { CRITICAL: { name: "Critical", color: "var(--color-alert)" }, HIGH: { name: "High", color: "var(--color-charge)" }, MEDIUM: { name: "Medium", color: "var(--color-muted)" } } as const;
+const NOTHING: readonly TwinAnomaly[] = [];
 const TABS = { city: "Population", details: "Details", day: "Day" } as const;
 type Tab = keyof typeof TABS;
 
@@ -40,6 +43,12 @@ function Panel({ name, open, subject, className, children }: { name: string; ope
   const box = useRef<HTMLElement>(null);
   useEffect(() => { box.current?.scrollTo({ top: 0 }); }, [subject]);
   return <section ref={box} aria-label={name} className={cn("quiet-scroll overflow-y-auto px-4 pb-5 lg:glass lg:pointer-events-auto lg:absolute lg:rounded-xl lg:p-5", !open && "max-lg:hidden", className)}>{children}</section>;
+}
+
+/** Audits the population as it opens. */
+function Lab({ twin, agents, settings, isReference, name, onClose }: { twin: Twin; agents: readonly Agent[]; settings: Settings; isReference: boolean; name: string; onClose: () => void }) {
+  const work = useAudit(twin.code, agents, settings, isReference);
+  return <FidelityLab work={work} city={twin.name} population={name} onClose={onClose} />;
 }
 
 export function CommandView({ twin, runs, person }: { twin: Twin; runs: readonly SavedRun[]; person: { name: string; isDemo: boolean } }) {
@@ -60,7 +69,11 @@ export function CommandView({ twin, runs, person }: { twin: Twin; runs: readonly
   const crowd = useMemo(() => (agents ? new Crowd(twin.code, agents) : null), [twin.code, agents]);
   const settings: Settings = made?.settings ?? { agents: twin.run.agentCount, rho: twin.run.rho, gamma: twin.run.gamma, evSharePct: twin.run.evSharePct, visitorSharePct: twin.run.visitorSharePct, seed: twin.run.seed };
   const summary = made?.summary ?? twin.run.summary;
-  const anomalies = useMemo(() => (made ? [] : twin.anomalies), [made, twin.anomalies]);
+  const isReference = !made && twin.run.isSample;
+  const truths = made ? NOTHING : twin.anomalies;
+  const scan = useScan(twin.code, agents);
+  const anomalies = useMemo<Beacon[]>(() => (scan.state === "ready" ? scan.result.findings.map((f) => ({ id: f.id, at: f.at, label: `${f.observed}, ${time(f.minute)}`, track: f.pings.map(([, lng, lat]) => [lng, lat] as const) })) : []), [scan]);
+  const [inLab, setInLab] = useState(false);
 
   // The day starts by itself, unless someone asked for less motion.
   const ready = crowd !== null;
@@ -104,7 +117,7 @@ export function CommandView({ twin, runs, person }: { twin: Twin; runs: readonly
             </div>
 
             <Panel name="Population" open={tab === "city"} subject={made ? made.settings.seed + made.milliseconds : twin.run.id} className="lg:top-21 lg:left-4 lg:max-h-[calc(100dvh-16.5rem)] lg:w-[19.5rem]">
-              <PopulationPanel twin={twin} runs={runs} made={made} settings={settings} summary={summary} onMade={show} />
+              <PopulationPanel twin={twin} runs={runs} made={made} settings={settings} summary={summary} onMade={show} onLab={agents ? () => setInLab(true) : null} />
             </Panel>
 
             <Panel name="Details" open={tab === "details"} subject={selection && selection.kind !== "anomaly" ? selection.key : undefined} className="lg:top-21 lg:right-4 lg:max-h-[calc(100dvh-16.5rem)] lg:w-[19rem]">
@@ -120,44 +133,8 @@ export function CommandView({ twin, runs, person }: { twin: Twin; runs: readonly
                   </motion.div>
                 )}
               </AnimatePresence>
-              {anomalies.length > 0 ? (
-                <>
-                  <h2 className="text-lg">{anomalies.length} hidden anomalies</h2>
-                  <p className="mt-1 text-sm text-muted">Injected into this population, with what they really are. Select one, or a person, link or zone on the map.</p>
-                  <ul className="mt-3 -mx-2">
-                    {anomalies.map((a) => {
-                      const open = selection?.kind === "anomaly" && selection.key === a.id;
-                      return (
-                        <li key={a.id} className={cn("rounded-lg", open && "bg-white/6")}>
-                          <button type="button" aria-expanded={open} onClick={() => pick(open ? null : { kind: "anomaly", key: a.id })} className="grid w-full grid-cols-[auto_1fr_auto] items-baseline gap-x-2.5 rounded-lg px-2 py-2 text-left hover:bg-white/6">
-                            <span className="size-2 rounded-full" style={{ background: SEVERITY[a.severity].color }} aria-hidden />
-                            <span className="font-medium">{ANOMALY_NAMES[a.type]}</span><span className="num text-sm text-muted">{a.time}</span>
-                            <span className="col-start-2 col-end-4 text-sm text-muted">{SEVERITY[a.severity].name}: {a.observed}</span>
-                          </button>
-                          <AnimatePresence initial={false}>
-                            {open && (
-                              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                                <div className="space-y-2 px-2 pt-1 pb-3">
-                                  <AnomalyDetails anomaly={a} />
-                                  <div className="flex gap-2">
-                                    <Button variant="outline" size="sm" className="flex-1" onClick={() => { const [h, m] = a.time.split(":").map(Number); clock.jump(h! * 60 + m! - 3); }}>Go to {a.time}</Button>
-                                    {crowd && crowd.indexOf(a.agentCode) >= 0 && <Button variant="outline" size="sm" className="flex-1" onClick={() => pick({ kind: "agent", key: a.agentCode })}>Show the person</Button>}
-                                  </div>
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-lg">Details</h2>
-                  <p className="mt-1 text-sm text-muted">Select a person, link or zone on the map. This population has no anomalies hidden in it.</p>
-                </>
-              )}
+              <Radar work={scan} truths={truths} open={selection?.kind === "anomaly" ? selection.key : null} onOpen={(id) => pick(id ? { kind: "anomaly", key: id } : null)}
+                onJump={(m) => clock.jump(m)} canShow={(id) => !!crowd && crowd.indexOf(id) >= 0} onShow={(id) => pick({ kind: "agent", key: id })} />
             </Panel>
 
             <Panel name="The day" open={tab === "day"} className="lg:inset-x-4 lg:bottom-4 lg:h-37 lg:overflow-hidden lg:py-3">
@@ -166,6 +143,7 @@ export function CommandView({ twin, runs, person }: { twin: Twin; runs: readonly
             </Panel>
           </div>
         </div>
+        {inLab && agents && <Lab twin={twin} agents={agents} settings={settings} isReference={isReference} name={made ? "New population" : twin.run.name} onClose={() => setInLab(false)} />}
       </main>
     </MotionConfig>
   );

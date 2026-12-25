@@ -1,6 +1,6 @@
 import { haversine, insidePolygon, shift, type LngLat } from "../geo";
 import type { CityNetwork, Zone } from "../network/types";
-import { applyEnergy } from "./energy";
+import { applyEnergy, settleBatteries } from "./energy";
 import { ACCESS_OF, Router } from "./graph";
 import { CHOICES, PROFILES, type Choice, type CityProfile } from "./profiles";
 import { normal, seeded } from "./random";
@@ -96,8 +96,9 @@ export function generatePopulation(network: CityNetwork, params: PopulationParam
     const trips = schedule(generator, { cohort, mode, chain, stops, anchor, random });
     const agent: Agent = { id, cohort, mode, stops: stops.slice(0, trips.length + 1), trips };
     if (mode === "EV") {
-      const socStart = Math.round(Math.max(12, Math.min(98, 56 + normal(random) * 21)));
-      agent.ev = { kwh: pick(random, [40, 52, 60, 77], (k) => (k === 77 ? 0.8 : 1)), socStart, homeCharger: !visitor && random() < generator.profile.homeChargerShare };
+      // Anywhere in its cycle to begin with. The days before the one that is kept settle it.
+      const socStart = 20 + 60 * random();
+      agent.ev = { kwh: pick(random, [40, 52, 60, 77], (k) => (k === 77 ? 0.8 : 1)), socStart, homeCharger: !visitor && random() < generator.profile.homeChargerShare, plugBelow: Math.round(35 + 35 * random()) };
     }
     return agent;
   });
@@ -161,6 +162,7 @@ export function travel(router: Router, profile: Pick<CityProfile, "transitWait">
 /** Population with batteries: what the seeder and the interactive generator call when nothing has to be injected in between. */
 export function synthesize(network: CityNetwork, params: PopulationParams, generator = createGenerator(network)): Agent[] {
   const agents = generatePopulation(network, params, generator);
+  settleBatteries(agents, generator);
   applyEnergy(agents, generator);
   return agents;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Trash2 } from "lucide-react";
+import { FlaskConical, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -66,13 +66,14 @@ function SavedRuns({ twin, runs, viewing, onLeave }: { twin: Twin; runs: readonl
   );
 }
 
-export function PopulationPanel({ twin, runs, made, settings, summary, onMade }: { twin: Twin; runs: readonly SavedRun[]; made: Population | null; settings: Settings; summary: Summary; onMade: (made: Population | null) => void }) {
+export function PopulationPanel({ twin, runs, made, settings, summary, onMade, onLab }: { twin: Twin; runs: readonly SavedRun[]; made: Population | null; settings: Settings; summary: Summary; onMade: (made: Population | null) => void; /** Null until the people have arrived. */ onLab: (() => void) | null }) {
   const [making, setMaking] = useState(false);
   const router = useRouter();
   if (making) return <Synthesizer city={twin.code} start={settings} onClose={() => setMaking(false)} onMade={(m) => { onMade(m); setMaking(false); }} />;
 
   const modes = MODES.filter((m) => summary.split[m] > 0);
   const before = made && twin.run.summary;
+  const metrics = made ? null : twin.run.metrics;
   /** A figure, and next to it what it was in the population this one came from. */
   const figure = (read: (s: Summary) => number, unit: string, digits = 0) => (
     <>{formatNumber(read(summary), digits)}{unit}{before && <span className="block text-xs text-muted">before {formatNumber(read(before), digits)}{unit}</span>}</>
@@ -91,6 +92,13 @@ export function PopulationPanel({ twin, runs, made, settings, summary, onMade }:
           <SaveForm twin={twin} made={made} onSaved={(id) => router.push(`/dashboard?city=${SLUGS[twin.code]}&run=${id}`, { scroll: false })} />
           <Button variant="ghost" size="sm" className="mt-1 w-full" onClick={() => onMade(null)}>Go back without saving</Button>
         </>
+      )}
+
+      <Button variant="outline" size="sm" disabled={!onLab} onClick={() => onLab?.()} className="mt-4 w-full"><FlaskConical />Open the fidelity lab</Button>
+      {metrics && (
+        <div className="mt-3"><Rows rows={[
+          ["Published checks passed", metrics.publishedTests ? `${metrics.publishedPassed} of ${metrics.publishedTests}` : "none"], ["Re-identification safety", `${formatNumber(100 * (metrics.privacySafety ?? 0), 1)}%`],
+        ]} /></div>
       )}
 
       <div className="mt-5 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
